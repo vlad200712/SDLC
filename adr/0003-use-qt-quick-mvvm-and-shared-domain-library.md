@@ -74,5 +74,10 @@ informed: Команда разработки (Senior + Junior)
 ## Дополнительная информация
 
 * **Связанные требования SRS:** `REQ-INT-001`, `REQ-FUNC-006`, `REQ-FUNC-009`–`REQ-FUNC-011`, `REQ-PERF-003`, `REQ-BUILD-001`, `REQ-MAINT-001`, `REQ-REUSE-001`, `REQ-PORT-001`.
-* **Связанные элементы SDD:** `DV-002` (Композиция подсистем), `DV-007` (Алгоритмы `PriceCalculator` и `VinValidator`).
+* **Связанные элементы SDD:** `DV-002` (Композиция подсистем), `DV-007` (Алгоритмы `PriceCalculator` и `VinValidator`), `DV-005` (`:BookingViewModel`), `DV-010` (`UC-02`, `UC-04`).
 * **Условие пересмотра:** переписывание серверной части на другой язык программирования (например, Go или Rust), при котором `AutoServiceCore` останется клиентской библиотекой, а контракты будут генерироваться из OpenAPI.
+
+### Механизмы построения и связи в динамической модели UML (ЛР5)
+
+* Паттерн MVVM явно отражён на диаграмме последовательности `uml-seq-booking.png` (`DV-005`): пользовательский ввод от `:Клиент` передаётся в объект `:BookingViewModel`, который инкапсулирует вызов `PriceCalculator` (`UC-04`, включаемый через `«include»` в `UC-05`), отправляет `POST /api/v1/orders` в `:Cloud API` и возвращает результат `updateBookingState()` в UI.
+* Единые доменные классы библиотеки `AutoServiceCore` (`VinValidator`, `PriceCalculator`, `OrderStateMachine` в `src/core/`) связывают статическую модель `DV-002`/`DV-003` с поведенческими переходами диаграммы состояний `DV-006` (`state-order.png`).

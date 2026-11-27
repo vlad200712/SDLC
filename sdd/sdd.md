@@ -2,13 +2,13 @@
 
 Для AutoService
 
-Версия 1.0
+Версия 1.1
 
 Подготовил Кожемякин В. О., гр. 434701
 
 БГУИР, ФКСиС, кафедра ЭВМ
 
-2026-11-20
+2026-11-27
 
 ## Оглавление
 
@@ -49,6 +49,7 @@
 | Кожемякин В. О. | 2026-11-18 | Первоначальное описание архитектуры SDD по итогам SRS v0.1 и ADR-0001..0005 | 0.1 |
 | Кожемякин В. О. | 2026-11-19 | Корректировка после Раунда 1 переговоров: read-only SQLite кэш (`F10`), перенос PDF (`F12`) в v1.1, упрощение счётчика загрузки (`F14`) | 0.2 |
 | Кожемякин В. О. | 2026-11-20 | Согласованная версия после Раунда 2: отмена валют USD (`F13`), добавление фотоотчёта (`F15`) и напоминаний о ТО (`F16`), `ADR-0006`, План v3 (Senior + Junior) | 1.0 |
+| Кожемякин В. О. | 2026-11-27 | ЛР5: добавлены глоссарий (`sdd/glossary.md`), доп. спецификации (`sdd/supplementary-spec.md`), модель вариантов использования (`DV-010`, `sdd/use-cases.md`), диаграмма активности (`DV-011`), обновлённая диаграмма состояний (`DV-006`), две полные диаграммы последовательности (`DV-005`) и `ADR-0007` | 1.1 |
 
 ---
 
@@ -104,9 +105,10 @@
 2. **ISO/IEC/IEEE 42010:2011** – *Systems and software engineering – Architecture description* (нормативный стандарт точек зрения и представлений).
 3. **ISO/IEC/IEEE 29148:2018** – *Systems and software engineering – Life cycle processes – Requirements engineering* (нормативный стандарт SRS).
 4. **Спецификация требований к ПО AutoService (версия 0.2)** – [`srs/srs.md`](../srs/srs.md), 2026-11-20 (нормативный источник требований `REQ-*`).
-5. **Протоколы архитектурных решений (ADR-0001..0006)** – каталог [`adr/`](../adr/), 2026-11-20 (нормативные проектные решения).
+5. **Протоколы архитектурных решений (ADR-0001..0007)** – каталог [`adr/`](../adr/), 2026-11-27 (нормативные проектные решения).
 6. **Переписка с Заказчиком и планы итераций** – [`sdd/negotiations.md`](negotiations.md) и [`sdd/planning.md`](planning.md), 2026-11-20 (справочные артефакты планирования).
-7. **Шаблон SDD учебного репозитория** – `sdd/sdd-template.md`, кафедра ЭВМ, БГУИР, 2026 (нормативный шаблон документа).
+7. **Глоссарий, дополнительные спецификации и модель прецедентов (ЛР5)** – [`sdd/glossary.md`](glossary.md), [`sdd/supplementary-spec.md`](supplementary-spec.md), [`sdd/use-cases.md`](use-cases.md), 2026-11-27.
+8. **Шаблон SDD учебного репозитория** – `sdd/sdd-template.md`, кафедра ЭВМ, БГУИР, 2026 (нормативный шаблон документа).
 
 ### 1.5 Обзор документа {#15-document-overview}
 
@@ -310,12 +312,14 @@
 - **Title:** Сценарии конкурентного бронирования и согласования доп. работ с фотоотчётом
 - **Viewpoint:** Взаимодействие (2.2.9)
 - **Representation:**
-  ![Диаграмма последовательности AutoService](images/seq-booking-extra.png)
+  ![Диаграмма последовательности онлайн-бронирования слота](images/uml-seq-booking.png)
 
-  Диаграмма иллюстрирует два ключевых сквозных сценария:
-  1. **Конкурентное бронирование слота:** два клиента одновременно отправляют `POST /api/v1/orders` на один слот бокса №2; транзакция первого клиента получает блокировку `FOR UPDATE`, создаёт заказ (`201 Created`) и фиксирует изменения; второй клиент получает отказ по ограничению пересечения интервалов (`409 Conflict`) с предложением обновить расписание.
-  2. **Запрос доп. работ с фотоотчётом (`F08` + `F15`):** мастер прикрепляет 1–3 фотографии неисправности, сервер валидирует MIME-тип и размер ≤ 500 КБ, сохраняет файл через `IMediaStorage` и метаданные в `order_photos`, ставит Push-событие в очередь `FCM/APNs`. Клиент просматривает фотографии через защищённый RBAC-эндпоинт и подтверждает работы; сервер в транзакции обновляет `total_byn` и пишет событие в `audit_log`.
-- **More Information:** Реализует `REQ-FUNC-014`, `REQ-FUNC-017..019`, `REQ-FUNC-027`, `REQ-FUNC-031`, `REQ-REL-002`, `REQ-SEC-004`, `REQ-SEC-008`. Связанные решения: `ADR-0004`, `ADR-0005`, `ADR-0006`.
+  ![Диаграмма последовательности согласования дополнительных работ с фотоотчётом](images/uml-seq-extra-work.png)
+
+  Диаграммы выполнены в строгой нотации UML 2.5 (входной и выходной порты фрейма `gate`, баланс синхронных вызовов и пунктирных возвратов, динамическое создание `«create»` и разрушение `✕` временных объектов `:BookingTx` и `:PhotoUploadTask`, комбинированный фрагмент `alt` и асинхронные вызовы `PushGateway`) по исходным спецификациям [`sdd/diagrams/seq-booking.puml`](diagrams/seq-booking.puml) и [`sdd/diagrams/seq-extra-work.puml`](diagrams/seq-extra-work.puml):
+  1. **Онлайн-бронирование слота (`uml-seq-booking.png`):** клиент через `:BookingViewModel` отправляет `POST /api/v1/orders` в `:Cloud API`, который создаёт объект транзакции `:BookingTx` (`«create»`), блокирует строку бокса `FOR UPDATE` и в блоке `alt` либо фиксирует заказ `COMMIT` (`201 Created`), либо откатывает транзакцию `ROLLBACK` при конфликте `SQLSTATE 23P01` (`409 Conflict`), после чего `:BookingTx` уничтожается (`✕`) и ответ возвращается через цепочку возвратов до выходного порта фрейма.
+  2. **Запрос и согласование доп. работ с фотоотчётом (`uml-seq-extra-work.png`):** мастер отправляет фото неисправности; `:Cloud API` создаёт `:PhotoUploadTask` (`«create»`), сжимает и сохраняет JPEG в `:MediaStorage`, уничтожает `:PhotoUploadTask` (`✕`), сохраняет метаданные в `:PostgreSQL`, асинхронно ставит задачу в `:PushGateway` и возвращает `201 Created` мастеру. Затем клиент загружает фото по защищённому эндпоинту, подтверждает работы (`POST /decision`), сервер обновляет сумму и пишет аудит, завершая сценарий выходным возвратом.
+- **More Information:** Реализует `REQ-FUNC-014`, `REQ-FUNC-017..019`, `REQ-FUNC-027`, `REQ-FUNC-031`, `REQ-REL-002`, `REQ-SEC-004`, `REQ-SEC-008`. Связанные решения: `ADR-0004`, `ADR-0005`, `ADR-0006`, `ADR-0007`.
 
 ---
 
@@ -327,13 +331,12 @@
 - **Representation:**
   ![Диаграмма состояний заказа AutoService](images/state-order.png)
 
-  Заказ проходит строго регламентированные состояния:
-  - `Scheduled` (Записан) → `Cancelled` (Отменён): разрешено клиенту при условии `slot_start - now >= 2 ч` (освобождает слот);
-  - `Scheduled` → `Accepted` (Принят в бокс) → `Diagnostics` (На диагностике) → `InProgress` (В работе) → `Ready` (Готов к выдаче): переводы выполняет только Мастер закреплённого бокса с фиксацией времени в `audit_log`;
-  - на этапах `Diagnostics` и `InProgress` мастер может инициировать запрос доп. работ с фотоотчётом (не блокирует основной статус, но пересчитывает `total_byn` при подтверждении);
-  - переход в `Ready` автоматически ставит в очередь Push-уведомление клиенту;
-  - `Ready` → `Completed` (Завершён): фиксирует неизменяемую запись истории для кэша SQLite и автоматически обновляет дату/пробег следующего планового ТО в `maintenance_reminders` (`F16`).
-- **More Information:** Реализует `REQ-FUNC-015..019`, `REQ-FUNC-022`, `REQ-FUNC-026`, `REQ-FUNC-031..032`. Связанные решения: `ADR-0004`, `ADR-0006`.
+  Диаграмма оформлена во фрейме `state machine Жизненный цикл заказа (Order)` ([`sdd/diagrams/state-order.puml`](diagrams/state-order.puml)) с явным указанием внутренних действий (`entry /`, `do /`, `exit /`):
+  - `Scheduled` (`entry / lockSlot()`, самопереход `reschedule() [>= 2 ч] / updateSlot()`) → `Cancelled` (`entry / releaseSlot()`): разрешено клиенту при условии `slot_start - now >= 2 ч`;
+  - `Scheduled` → `Accepted` (`entry / bindBoxAndLog()`) → `Diagnostics` (`do / inspectVehicle()`) → `InProgress` (`do / performRepair()`) → `Ready` (`entry / sendReadyPush()`): переводы выполняет Мастер закреплённого бокса с фиксацией в `audit_log`;
+  - из `Diagnostics` и `InProgress` возможен переход в `ExtraWorkApproval` (`entry / savePhotos(); sendPush()`, `exit / logDecision()`) с возвратом в `InProgress` по событию `clientDecision()`;
+  - `Ready` → `Completed` (`entry / saveSnapshot(); updateReminder()`): сохраняет неизменяемый снимок истории для кэша SQLite и пересчитывает график планового ТО (`F16`).
+- **More Information:** Реализует `REQ-FUNC-015..019`, `REQ-FUNC-022`, `REQ-FUNC-026`, `REQ-FUNC-031..032`. Связанные решения: `ADR-0004`, `ADR-0006`, `ADR-0007`.
 
 ---
 
@@ -413,6 +416,36 @@
 
 ---
 
+### DV-010: Представление вариантов использования (Use Case)
+
+- **ID:** `DV-010`
+- **Title:** Модель прецедентов и действующих лиц системы AutoService
+- **Viewpoint:** Контекст (2.2.1), Взаимодействие (2.2.9)
+- **Representation:**
+  ![Диаграмма вариантов использования AutoService](images/uml-use-case.png)
+
+  Модель включает 6 действующих лиц (`A01` Клиент СТО, `A02` Мастер СТО, `A03` Администратор СТО, `A04` Таймер, `A05` Сервис NHTSA VIN API, `A06` Шлюз Push-уведомлений) и 11 вариантов использования (`UC-01`–`UC-11`), разделённых связями коммуникации, обязательного включения (`UC-05 ..> UC-04 «include»`) и условного расширения (`UC-03 ..> UC-02`, `UC-06 ..> UC-05`, `UC-08 ..> UC-07 «extend»`). Подробные описания актёров и потоки событий (предусловия, основной, альтернативные потоки, потоки ошибок и постусловия) приведены в [`sdd/use-cases.md`](use-cases.md), а текстовая модель PlantUML – в [`sdd/diagrams/use-case.puml`](diagrams/use-case.puml).
+- **More Information:** Реализует `REQ-FUNC-001`–`REQ-FUNC-032`, `REQ-INT-004`, `REQ-INT-007`. Связанные решения: `ADR-0002`, `ADR-0005`, `ADR-0007`.
+
+---
+
+### DV-011: Представление потоков деятельности (Activity)
+
+- **ID:** `DV-011`
+- **Title:** Диаграмма активности записи и обслуживания автомобиля
+- **Viewpoint:** Взаимодействие (2.2.9), Алгоритм (2.2.10), Параллелизм (2.2.12)
+- **Representation:**
+  ![Диаграмма активности AutoService](images/uml-activity-booking.png)
+
+  Диаграмма ([`sdd/diagrams/activity-booking.puml`](diagrams/activity-booking.puml)) описывает сквозной бизнес-процесс от ввода VIN до закрытия заказа:
+  - ветвление интеграции NHTSA (`[найдено в NHTSA]` / `[таймаут или ошибка]`);
+  - транзакционная проверка свободности слота (`[слот свободен]` / `[конфликт 23P01]`);
+  - параллельное разветвление (`fork` / `join`) при выявлении дефектов: одновременное сохранение JPEG-фото в `MediaStorage` и отправка Push клиенту;
+  - параллельное разветвление при закрытии заказа (`Completed`): запись снимка для `SQLite sync` и расчёт даты/пробега следующего планового ТО (`F16`).
+- **More Information:** Реализует `REQ-FUNC-005`–`REQ-FUNC-022`, `REQ-FUNC-031`–`REQ-FUNC-032`, `REQ-REL-002..003`. Связанные решения: `ADR-0004`, `ADR-0005`, `ADR-0006`, `ADR-0007`.
+
+---
+
 ## 4. Решения {#4-decisions}
 
 Все значимые архитектурные решения задокументированы в формате **MADR** в каталоге [`adr/`](../adr/). Ниже приведён сводный реестр.
@@ -420,11 +453,12 @@
 | ID | Заголовок решения | Статус | Ключевой выбор | Связанные SRS / SDD | Файл MADR |
 |---|---|---|---|---|---|
 | **ADR-0001** | Гибридное хранение PostgreSQL и SQLite | Accepted | PostgreSQL (ACID-мастер) + SQLite (read-only кэш, Pull-only) | `REQ-INT-008..009`, `REQ-REL-001..002` / `DV-003` | [`adr/0001-...md`](../adr/0001-use-postgresql-and-sqlite-hybrid-storage.md) |
-| **ADR-0002** | JWT и серверный RBAC | Accepted | Access JWT (30 мин) + Refresh в PostgreSQL (14 дн.) + RBAC middleware | `REQ-INT-005`, `REQ-SEC-001..010` / `DV-004` | [`adr/0002-...md`](../adr/0002-use-jwt-with-rbac-for-authentication.md) |
+| **ADR-0002** | JWT и серверный RBAC | Accepted | Access JWT (30 мин) + Refresh в PostgreSQL (14 дн.) + RBAC middleware | `REQ-INT-005`, `REQ-SEC-001..010` / `DV-004`, `DV-010` | [`adr/0002-...md`](../adr/0002-use-jwt-with-rbac-for-authentication.md) |
 | **ADR-0003** | MVVM в Qt Quick и библиотека `AutoServiceCore` | Accepted | QML Views + C++ ViewModels + общая библиотека C++17 `AutoServiceCore` | `REQ-MAINT-001`, `REQ-REUSE-001`, `REQ-BUILD-001` / `DV-002`, `DV-007` | [`adr/0003-...md`](../adr/0003-use-qt-quick-mvvm-and-shared-domain-library.md) |
 | **ADR-0004** | Защита от двойного бронирования слотов | Accepted | Транзакция PostgreSQL `SELECT ... FOR UPDATE` + `EXCLUDE USING gist` | `REQ-FUNC-014..015`, `REQ-REL-002` / `DV-005`, `DV-008` | [`adr/0004-...md`](../adr/0004-pessimistic-locking-for-slot-booking.md) |
-| **ADR-0005** | Отказоустойчивые адаптеры внешних API | Accepted | Паттерн Adapter + timeout 3 с + 2 retry + кэш VIN + асинхронный Push | `REQ-INT-004`, `REQ-INT-007`, `REQ-PERF-002`, `REQ-REL-003` / `DV-002` | [`adr/0005-...md`](../adr/0005-resilient-external-api-adapters.md) |
-| **ADR-0006** | Хранение фотоотчётов и подключение Junior | Accepted | Docker volume (`IMediaStorage`, JPEG ≤ 500 КБ) + Junior с Итер. 2 (24 ч ревью Sr) | `REQ-FUNC-031..032`, `REQ-DEAD-001`, `REQ-COST-001` / `DV-003`, `DV-009` | [`adr/0006-...md`](../adr/0006-photo-evidence-storage-and-team-scaling.md) |
+| **ADR-0005** | Отказоустойчивые адаптеры внешних API | Accepted | Паттерн Adapter + timeout 3 с + 2 retry + кэш VIN + асинхронный Push | `REQ-INT-004`, `REQ-INT-007`, `REQ-PERF-002`, `REQ-REL-003` / `DV-002`, `DV-005` | [`adr/0005-...md`](../adr/0005-resilient-external-api-adapters.md) |
+| **ADR-0006** | Хранение фотоотчётов и подключение Junior | Accepted | Docker volume (`IMediaStorage`, JPEG ≤ 500 КБ) + Junior с Итер. 2 (24 ч ревью Sr) | `REQ-FUNC-031..032`, `REQ-DEAD-001`, `REQ-COST-001` / `DV-003`, `DV-005`, `DV-009` | [`adr/0006-...md`](../adr/0006-photo-evidence-storage-and-team-scaling.md) |
+| **ADR-0007** | Сквозное динамическое моделирование UML 2.5 | Accepted | Текстовый PlantUML + монохромный UML 2.5 + баланс `gate`/`return`/`✕` | `REQ-FUNC-001..032`, `REQ-MAINT-001` / `DV-005`, `DV-006`, `DV-010`, `DV-011` | [`adr/0007-...md`](../adr/0007-uml-behavioral-modeling-and-traceability.md) |
 
 ---
 
@@ -434,23 +468,23 @@
 
 Детальная приоритизация всех 16 модулей (`F01`–`F16`) на английском и русском языках с ранжированием от `10` (наивысший) до `50` (минимальный), а также три версии календарного плана (**План v1 – Исходный**, **План v2 – Изменённый после Раунда 1**, **План v2.5 – Промежуточный**, **План v3 – Согласованный с Junior-разработчиком**) приведены в отдельном документе [`sdd/planning.md`](planning.md). Протокол обоих раундов переписки с Заказчиком зафиксирован в [`sdd/negotiations.md`](negotiations.md).
 
-### 5.2 Матрица сквозной трассируемости (`SRS ↔ SDD ↔ ADR ↔ План v3`)
+### 5.2 Матрица сквозной трассируемости (`SRS ↔ Use Case ↔ SDD ↔ ADR ↔ План v3`)
 
-| Группа требований SRS | Модуль (EN) | Приоритет (10–50) | Представления SDD | Решения ADR | Итерация (План v3) | Исполнитель |
-|---|---|---:|---|---|---|---|
-| `REQ-BUILD-001`, `REQ-INST-001`, `REQ-INT-009`, `REQ-OBS-001..002`, `REQ-AVAIL-001..002` | `F01` Core Infrastructure & CI/CD | 10 | `DV-002`, `DV-003`, `DV-009` | `ADR-0001`, `ADR-0003` | Итерация 1 | Senior |
-| `REQ-FUNC-001..004`, `REQ-INT-005`, `REQ-SEC-001..010`, `REQ-COMP-003` | `F02` Auth, JWT & RBAC Security | 10 | `DV-002`, `DV-003`, `DV-004` | `ADR-0002` | Итерация 1 | Senior |
-| `REQ-FUNC-006..007`, `REQ-COMP-002`, `REQ-INT-001..003` | `F03` Garage & Manual Vehicle CRUD | 15 | `DV-002`, `DV-003`, `DV-007` | `ADR-0003` | Итерация 2 | Junior (ревью Sr) |
-| `REQ-FUNC-005`, `REQ-INT-004`, `REQ-PERF-002`, `REQ-REL-003` | `F04` NHTSA VIN Auto-Decode Adapter | 20 | `DV-001`, `DV-002`, `DV-004` | `ADR-0005` | Итерация 2 | Senior |
-| `REQ-FUNC-008..011`, `REQ-REUSE-001`, `REQ-PERF-001` | `F05` Service Catalog & Cost Calculator | 15 | `DV-002`, `DV-004`, `DV-007` | `ADR-0003` | Итерация 2 | Senior |
-| `REQ-FUNC-013..015`, `REQ-REL-002`, `REQ-PERF-005` | `F06` Box Schedule & Transactional Booking | 10 | `DV-003`, `DV-005`, `DV-006`, `DV-008` | `ADR-0004` | Итерация 3 | Senior |
-| `REQ-FUNC-025..026`, `REQ-FUNC-028..029` | `F09` Master & Admin Staff Panel | 15 | `DV-002`, `DV-004`, `DV-006` | `ADR-0002`, `ADR-0003` | Итерация 3 | Senior + Junior |
-| `REQ-FUNC-030` *(упрощён в R1)* | `F14` Admin Daily Load Indicator | 35 | `DV-004` | `ADR-0003` | Итерация 3 | Junior (ревью Sr) |
-| `REQ-FUNC-016`, `REQ-FUNC-019`, `REQ-INT-007` | `F07` Order Status Tracker & Push Gateway | 20 | `DV-001`, `DV-005`, `DV-006` | `ADR-0005` | Итерация 4 | Senior |
-| `REQ-FUNC-017..018`, `REQ-FUNC-027`, `REQ-SEC-008` | `F08` Additional Work Approval Workflow | 15 | `DV-003`, `DV-005`, `DV-006` | `ADR-0004`, `ADR-0006` | Итерация 4 | Senior + Junior |
-| `REQ-FUNC-031` *(новое в R2)* | `F15` Photo Evidence for Additional Works | 15 | `DV-002`, `DV-003`, `DV-004`, `DV-005`, `DV-009` | `ADR-0006` | Итерация 4 | Senior + Junior |
-| `REQ-FUNC-020..022`, `REQ-INT-008`, `REQ-REL-001`, `REQ-DIST-001`, `REQ-PERF-004` | `F10` Repair History & SQLite Offline Cache | 25 | `DV-002`, `DV-003`, `DV-004`, `DV-009` | `ADR-0001` | Итерация 5 | Senior + Junior |
-| `REQ-FUNC-023` | `F11` Service Book Export (JSON) | 30 | `DV-002`, `DV-003` | `ADR-0001`, `ADR-0003` | Итерация 5 | Junior (ревью Sr) |
-| `REQ-FUNC-032` *(новое в R2)* | `F16` Scheduled Maintenance Reminders | 25 | `DV-003`, `DV-004`, `DV-006`, `DV-007` | `ADR-0005`, `ADR-0006` | Итерация 5 | Senior + Junior |
-| `REQ-FUNC-024` | `F12` Service Book Export (PDF) | 45 | – | – | Отложено (v1.1) | – |
-| `REQ-INT-006`, `REQ-FUNC-012` | `F13` Multi-Currency Display (BYN/USD) | 50 | – | `ADR-0005` | Отменено (R2) | – |
+| Группа требований SRS | Модуль (EN) | Приоритет | Прецеденты UML | Представления SDD | Решения ADR | Итерация (План v3) | Исполнитель |
+|---|---|---:|---|---|---|---|---|
+| `REQ-BUILD-001`, `REQ-INST-001`, `REQ-INT-009`, `REQ-OBS-001..002`, `REQ-AVAIL-001..002` | `F01` Core Infrastructure & CI/CD | 10 | `UC-01`–`UC-11` | `DV-002`, `DV-003`, `DV-009` | `ADR-0001`, `ADR-0003`, `ADR-0007` | Итерация 1 | Senior |
+| `REQ-FUNC-001..004`, `REQ-INT-005`, `REQ-SEC-001..010`, `REQ-COMP-003` | `F02` Auth, JWT & RBAC Security | 10 | `UC-01` | `DV-002`, `DV-003`, `DV-004`, `DV-010` | `ADR-0002`, `ADR-0007` | Итерация 1 | Senior |
+| `REQ-FUNC-006..007`, `REQ-COMP-002`, `REQ-INT-001..003` | `F03` Garage & Manual Vehicle CRUD | 15 | `UC-02` | `DV-002`, `DV-003`, `DV-007`, `DV-010`, `DV-011` | `ADR-0003`, `ADR-0007` | Итерация 2 | Junior (ревью Sr) |
+| `REQ-FUNC-005`, `REQ-INT-004`, `REQ-PERF-002`, `REQ-REL-003` | `F04` NHTSA VIN Auto-Decode Adapter | 20 | `UC-03` (`«extend»` `UC-02`) | `DV-001`, `DV-002`, `DV-004`, `DV-010`, `DV-011` | `ADR-0005`, `ADR-0007` | Итерация 2 | Senior |
+| `REQ-FUNC-008..011`, `REQ-REUSE-001`, `REQ-PERF-001` | `F05` Service Catalog & Cost Calculator | 15 | `UC-04` | `DV-002`, `DV-004`, `DV-007`, `DV-010`, `DV-011` | `ADR-0003`, `ADR-0007` | Итерация 2 | Senior |
+| `REQ-FUNC-013..015`, `REQ-REL-002`, `REQ-PERF-005` | `F06` Box Schedule & Transactional Booking | 10 | `UC-05` (`«include»` `UC-04`), `UC-06` | `DV-003`, `DV-005`, `DV-006`, `DV-008`, `DV-010`, `DV-011` | `ADR-0004`, `ADR-0007` | Итерация 3 | Senior |
+| `REQ-FUNC-025..026`, `REQ-FUNC-028..029` | `F09` Master & Admin Staff Panel | 15 | `UC-07`, `UC-11` | `DV-002`, `DV-004`, `DV-006`, `DV-010` | `ADR-0002`, `ADR-0003`, `ADR-0007` | Итерация 3 | Senior + Junior |
+| `REQ-FUNC-030` *(упрощён в R1)* | `F14` Admin Daily Load Indicator | 35 | `UC-11` | `DV-004`, `DV-010` | `ADR-0003` | Итерация 3 | Junior (ревью Sr) |
+| `REQ-FUNC-016`, `REQ-FUNC-019`, `REQ-INT-007` | `F07` Order Status Tracker & Push Gateway | 20 | `UC-07` | `DV-001`, `DV-005`, `DV-006`, `DV-010`, `DV-011` | `ADR-0005`, `ADR-0007` | Итерация 4 | Senior |
+| `REQ-FUNC-017..018`, `REQ-FUNC-027`, `REQ-SEC-008` | `F08` Additional Work Approval Workflow | 15 | `UC-08` (`«extend»` `UC-07`) | `DV-003`, `DV-005`, `DV-006`, `DV-010`, `DV-011` | `ADR-0004`, `ADR-0006`, `ADR-0007` | Итерация 4 | Senior + Junior |
+| `REQ-FUNC-031` *(новое в R2)* | `F15` Photo Evidence for Additional Works | 15 | `UC-08` | `DV-002`, `DV-003`, `DV-004`, `DV-005`, `DV-009`, `DV-010`, `DV-011` | `ADR-0006`, `ADR-0007` | Итерация 4 | Senior + Junior |
+| `REQ-FUNC-020..022`, `REQ-INT-008`, `REQ-REL-001`, `REQ-DIST-001`, `REQ-PERF-004` | `F10` Repair History & SQLite Offline Cache | 25 | `UC-09` | `DV-002`, `DV-003`, `DV-004`, `DV-009`, `DV-010`, `DV-011` | `ADR-0001`, `ADR-0007` | Итерация 5 | Senior + Junior |
+| `REQ-FUNC-023` | `F11` Service Book Export (JSON) | 30 | `UC-09` | `DV-002`, `DV-003`, `DV-010` | `ADR-0001`, `ADR-0003` | Итерация 5 | Junior (ревью Sr) |
+| `REQ-FUNC-032` *(новое в R2)* | `F16` Scheduled Maintenance Reminders | 25 | `UC-10` | `DV-003`, `DV-004`, `DV-006`, `DV-007`, `DV-010`, `DV-011` | `ADR-0005`, `ADR-0006`, `ADR-0007` | Итерация 5 | Senior + Junior |
+| `REQ-FUNC-024` | `F12` Service Book Export (PDF) | 45 | – | – | – | Отложено (v1.1) | – |
+| `REQ-INT-006`, `REQ-FUNC-012` | `F13` Multi-Currency Display (BYN/USD) | 50 | – | – | `ADR-0005` | Отменено (R2) | – |

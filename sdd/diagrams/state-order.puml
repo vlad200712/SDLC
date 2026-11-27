@@ -1,0 +1,55 @@
+@startuml state-order
+skinparam monochrome true
+skinparam shadowing false
+
+title state machine Жизненный цикл заказа (Order)
+
+[*] --> Scheduled : createOrder()
+
+state Scheduled {
+  Scheduled : entry / lockSlot()
+}
+Scheduled --> Scheduled : reschedule() [>= 2 ч] / updateSlot()
+Scheduled --> Cancelled : cancel() [>= 2 ч]
+
+state Cancelled {
+  Cancelled : entry / releaseSlot()
+}
+Cancelled --> [*]
+
+Scheduled --> Accepted : accept()
+state Accepted {
+  Accepted : entry / bindBoxAndLog()
+}
+
+Accepted --> Diagnostics : diagnose()
+state Diagnostics {
+  Diagnostics : do / inspectVehicle()
+}
+
+Diagnostics --> ExtraWorkApproval : requestExtraWork()
+InProgress --> ExtraWorkApproval : requestExtraWork()
+
+state ExtraWorkApproval {
+  ExtraWorkApproval : entry / savePhotos(); sendPush()
+  ExtraWorkApproval : exit / logDecision()
+}
+
+ExtraWorkApproval --> InProgress : clientDecision()
+Diagnostics --> InProgress : startWork()
+
+state InProgress {
+  InProgress : do / performRepair()
+}
+
+InProgress --> Ready : finishWork()
+state Ready {
+  Ready : entry / sendReadyPush()
+}
+
+Ready --> Completed : closeOrder()
+state Completed {
+  Completed : entry / saveSnapshot(); updateReminder()
+}
+Completed --> [*]
+@enduml
