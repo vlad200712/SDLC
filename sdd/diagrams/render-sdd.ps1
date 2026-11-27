@@ -1,27 +1,608 @@
-﻿# Generator of B&W no-fill SDD architecture diagrams and color iteration plan charts
+﻿# Clean headerless B&W UML 2.5 diagram generator + headerless color plan chart (1700 px wide, ~270 DPI)
+$ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.Drawing
 
 $outDir = Join-Path $PSScriptRoot "..\images"
 if (!(Test-Path $outDir)) { New-Item -ItemType Directory -Path $outDir -Force | Out-Null }
 
-function New-Canvas([int]$w, [int]$h) {
+function New-UmlCanvas([int]$w, [int]$h) {
     $bmp = New-Object System.Drawing.Bitmap($w, $h)
     $g = [System.Drawing.Graphics]::FromImage($bmp)
     $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
-    $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::ClearTypeGridFit
+    $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAliasGridFit
     $g.Clear([System.Drawing.Color]::White)
     return @{ bmp = $bmp; g = $g }
 }
 
-function Save-Canvas($c, [string]$name) {
-    $path = Join-Path $outDir $name
-    $c.bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
-    $c.g.Dispose()
-    $c.bmp.Dispose()
-    Write-Host "Generated: $path"
+function Save-TightPng($bmp, [string]$outPath, [int]$pad = 22) {
+    $w = $bmp.Width; $h = $bmp.Height
+    $rect = New-Object System.Drawing.Rectangle(0, 0, $w, $h)
+    $data = $bmp.LockBits($rect, [System.Drawing.Imaging.ImageLockMode]::ReadOnly, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    $stride = [Math]::Abs($data.Stride)
+    $bytes = New-Object byte[] ($stride * $h)
+    [System.Runtime.InteropServices.Marshal]::Copy($data.Scan0, $bytes, 0, $bytes.Length)
+    $bmp.UnlockBits($data)
+
+    $minX = $w; $minY = $h; $maxX = -1; $maxY = -1
+    for ($y = 0; $y -lt $h; $y++) {
+        $rowOff = $y * $stride
+        for ($x = 0; $x -lt $w; $x++) {
+            $i = $rowOff + $x * 4
+            if ($bytes[$i] -lt 250 -or $bytes[$i + 1] -lt 250 -or $bytes[$i + 2] -lt 250) {
+                if ($x -lt $minX) { $minX = $x }
+                if ($x -gt $maxX) { $maxX = $x }
+                if ($y -lt $minY) { $minY = $y }
+                if ($y -gt $maxY) { $maxY = $y }
+            }
+        }
+    }
+    if ($maxX -lt $minX) { $bmp.Save($outPath, [System.Drawing.Imaging.ImageFormat]::Png); return }
+
+    $cw = $maxX - $minX + 1
+    $ch = $maxY - $minY + 1
+    $outW = $cw + $pad * 2
+    $outH = $ch + $pad * 2
+    $outBmp = New-Object System.Drawing.Bitmap($outW, $outH, [System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
+    $go = [System.Drawing.Graphics]::FromImage($outBmp)
+    $go.Clear([System.Drawing.Color]::White)
+    $go.DrawImage($bmp, (New-Object System.Drawing.Rectangle($pad, $pad, $cw, $ch)), (New-Object System.Drawing.Rectangle($minX, $minY, $cw, $ch)), [System.Drawing.GraphicsUnit]::Pixel)
+    $go.Dispose()
+    $outBmp.Save($outPath, [System.Drawing.Imaging.ImageFormat]::Png)
+    $outBmp.Dispose()
 }
 
-function Draw-RoundRect($g, $brush, $pen, [float]$x, [float]$y, [float]$w, [float]$h, [float]$r) {
+function Save-UmlCanvas($c, [string]$name) {
+    $path = Join-Path $outDir $name
+    $c.g.Dispose()
+    Save-TightPng $c.bmp $path 22
+    $c.bmp.Dispose()
+    Write-Host "Generated UML/chart: $path"
+}
+
+function Draw-LabelPill($g, [string]$text, [float]$cx, [float]$cy, [float]$fontSize = 11.5, [bool]$bold = $false) {
+    if (-not $text) { return }
+    $style = if ($bold) { [System.Drawing.FontStyle]::Bold } else { [System.Drawing.FontStyle]::Regular }
+    $f = New-Object System.Drawing.Font("Segoe UI", $fontSize, $style)
+    $sz = $g.MeasureString($text, $f)
+    $bg = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::White)
+    $g.FillRectangle($bg, ($cx - $sz.Width / 2 - 4), ($cy - $sz.Height / 2 - 1), ($sz.Width + 8), ($sz.Height + 2))
+    $g.DrawString($text, $f, [System.Drawing.Brushes]::Black, ($cx - $sz.Width / 2), ($cy - $sz.Height / 2))
+    $f.Dispose(); $bg.Dispose()
+}
+
+function Draw-ArrowHeadOpen($g, $pen, [float]$x1, [float]$y1, [float]$x2, [float]$y2, [float]$len = 12, [float]$spread = 6) {
+    $dx = $x2 - $x1; $dy = $y2 - $y1
+    $dist = [Math]::Sqrt($dx * $dx + $dy * $dy)
+    if ($dist -lt 0.001) { return }
+    $ux = $dx / $dist; $uy = $dy / $dist
+    $px = -$uy; $py = $ux
+    $p1 = [System.Drawing.PointF]::new($x2 - $ux * $len + $px * $spread, $y2 - $uy * $len + $py * $spread)
+    $p2 = [System.Drawing.PointF]::new($x2, $y2)
+    $p3 = [System.Drawing.PointF]::new($x2 - $ux * $len - $px * $spread, $y2 - $uy * $len - $py * $spread)
+    $sp = New-Object System.Drawing.Pen($pen.Color, $pen.Width)
+    $g.DrawLines($sp, @($p1, $p2, $p3))
+    $sp.Dispose()
+}
+
+function Draw-ArrowHeadFilled($g, [float]$x1, [float]$y1, [float]$x2, [float]$y2, [float]$len = 13, [float]$spread = 6) {
+    $dx = $x2 - $x1; $dy = $y2 - $y1
+    $dist = [Math]::Sqrt($dx * $dx + $dy * $dy)
+    if ($dist -lt 0.001) { return }
+    $ux = $dx / $dist; $uy = $dy / $dist
+    $px = -$uy; $py = $ux
+    $pts = @(
+        [System.Drawing.PointF]::new($x2, $y2),
+        [System.Drawing.PointF]::new($x2 - $ux * $len + $px * $spread, $y2 - $uy * $len + $py * $spread),
+        [System.Drawing.PointF]::new($x2 - $ux * $len - $px * $spread, $y2 - $uy * $len - $py * $spread)
+    )
+    $g.FillPolygon([System.Drawing.Brushes]::Black, $pts)
+}
+
+function Draw-Polyline($g, $pen, [object[]]$pts) {
+    for ($i = 0; $i -lt ($pts.Count - 1); $i++) {
+        $g.DrawLine($pen, [float]$pts[$i][0], [float]$pts[$i][1], [float]$pts[$i+1][0], [float]$pts[$i+1][1])
+    }
+}
+
+function Draw-UmlPackage($g, [float]$x, [float]$y, [float]$w, [float]$h, [string]$name, [float]$tabW = 200) {
+    $tabH = 30
+    $pn = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 2.0)
+    $g.FillRectangle([System.Drawing.Brushes]::White, $x, $y, $tabW, $tabH)
+    $g.DrawRectangle($pn, $x, $y, $tabW, $tabH)
+    $g.FillRectangle([System.Drawing.Brushes]::White, $x, ($y + $tabH), $w, ($h - $tabH))
+    $g.DrawRectangle($pn, $x, ($y + $tabH), $w, ($h - $tabH))
+    $ft = New-Object System.Drawing.Font("Segoe UI", 12.5, [System.Drawing.FontStyle]::Bold)
+    $sf = New-Object System.Drawing.StringFormat; $sf.Alignment = [System.Drawing.StringAlignment]::Center; $sf.LineAlignment = [System.Drawing.StringAlignment]::Center
+    $g.DrawString($name, $ft, [System.Drawing.Brushes]::Black, ([System.Drawing.RectangleF]::new($x, $y, $tabW, $tabH)), $sf)
+    $pn.Dispose(); $ft.Dispose(); $sf.Dispose()
+}
+
+function Draw-UmlComponent($g, [float]$x, [float]$y, [float]$w, [float]$h, [string]$name, [string]$stereotype = "«component»") {
+    $pn = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.9)
+    $g.FillRectangle([System.Drawing.Brushes]::White, $x, $y, $w, $h)
+    $g.DrawRectangle($pn, $x, $y, $w, $h)
+
+    # Standard UML 2 component icon in top-right corner
+    $ix = $x + $w - 26; $iy = $y + 8
+    $g.FillRectangle([System.Drawing.Brushes]::White, $ix, $iy, 16, 20)
+    $g.DrawRectangle($pn, $ix, $iy, 16, 20)
+    $g.FillRectangle([System.Drawing.Brushes]::White, ($ix - 5), ($iy + 3), 10, 5)
+    $g.DrawRectangle($pn, ($ix - 5), ($iy + 3), 10, 5)
+    $g.FillRectangle([System.Drawing.Brushes]::White, ($ix - 5), ($iy + 12), 10, 5)
+    $g.DrawRectangle($pn, ($ix - 5), ($iy + 12), 10, 5)
+
+    $sf = New-Object System.Drawing.StringFormat; $sf.Alignment = [System.Drawing.StringAlignment]::Center; $sf.LineAlignment = [System.Drawing.StringAlignment]::Center
+    $fs = New-Object System.Drawing.Font("Segoe UI", 10.5, [System.Drawing.FontStyle]::Italic)
+    $ft = New-Object System.Drawing.Font("Segoe UI", 12.5, [System.Drawing.FontStyle]::Bold)
+    $g.DrawString($stereotype, $fs, [System.Drawing.Brushes]::Black, ([System.Drawing.RectangleF]::new(($x + 6), ($y + 10), ($w - 36), 24)), $sf)
+    $g.DrawString($name, $ft, [System.Drawing.Brushes]::Black, ([System.Drawing.RectangleF]::new(($x + 6), ($y + 34), ($w - 12), ($h - 40))), $sf)
+    $pn.Dispose(); $sf.Dispose(); $fs.Dispose(); $ft.Dispose()
+}
+
+function Draw-UmlDependency($g, [object[]]$pts, [string]$label = "", [float]$lx = -1, [float]$ly = -1) {
+    $pn = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.8)
+    $pn.DashStyle = [System.Drawing.Drawing2D.DashStyle]::Dash
+    Draw-Polyline $g $pn $pts
+    $n = $pts.Count
+    Draw-ArrowHeadOpen $g $pn $pts[$n-2][0] $pts[$n-2][1] $pts[$n-1][0] $pts[$n-1][1]
+    if ($label -ne "") {
+        if ($lx -lt 0) { $lx = ($pts[0][0] + $pts[$n-1][0]) / 2; $ly = ($pts[0][1] + $pts[$n-1][1]) / 2 }
+        Draw-LabelPill $g $label $lx $ly 11.0
+    }
+    $pn.Dispose()
+}
+
+function Draw-UmlClass($g, [float]$x, [float]$y, [float]$w, [string]$name, [string[]]$attrs, [string]$stereotype = "") {
+    $rowH = 23
+    $hdrH = if ($stereotype -ne "") { 50 } else { 34 }
+    $h = $hdrH + $attrs.Count * $rowH + 12
+    $pn = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.9)
+    $g.FillRectangle([System.Drawing.Brushes]::White, $x, $y, $w, $h)
+    $g.DrawRectangle($pn, $x, $y, $w, $h)
+    $g.DrawLine($pn, $x, ($y + $hdrH), ($x + $w), ($y + $hdrH))
+
+    $sf = New-Object System.Drawing.StringFormat; $sf.Alignment = [System.Drawing.StringAlignment]::Center; $sf.LineAlignment = [System.Drawing.StringAlignment]::Center
+    $ft = New-Object System.Drawing.Font("Segoe UI", 12.0, [System.Drawing.FontStyle]::Bold)
+    if ($stereotype -ne "") {
+        $fs = New-Object System.Drawing.Font("Segoe UI", 10.0, [System.Drawing.FontStyle]::Italic)
+        $g.DrawString($stereotype, $fs, [System.Drawing.Brushes]::Black, ([System.Drawing.RectangleF]::new($x, ($y + 4), $w, 18)), $sf)
+        $g.DrawString($name, $ft, [System.Drawing.Brushes]::Black, ([System.Drawing.RectangleF]::new($x, ($y + 22), $w, 24)), $sf)
+        $fs.Dispose()
+    } else {
+        $g.DrawString($name, $ft, [System.Drawing.Brushes]::Black, ([System.Drawing.RectangleF]::new($x, ($y + 4), $w, 26)), $sf)
+    }
+
+    $fa = New-Object System.Drawing.Font("Consolas", 10.5, [System.Drawing.FontStyle]::Regular)
+    $cy = $y + $hdrH + 6
+    foreach ($at in $attrs) {
+        $g.DrawString($at, $fa, [System.Drawing.Brushes]::Black, ($x + 10), $cy)
+        $cy += $rowH
+    }
+    $pn.Dispose(); $sf.Dispose(); $ft.Dispose(); $fa.Dispose()
+    return $h
+}
+
+function Draw-CompositionDiamond($g, [float]$x1, [float]$y1, [float]$x2, [float]$y2) {
+    $dx = $x2 - $x1; $dy = $y2 - $y1
+    $dist = [Math]::Sqrt($dx * $dx + $dy * $dy)
+    if ($dist -lt 0.001) { return }
+    $ux = $dx / $dist; $uy = $dy / $dist
+    $px = -$uy; $py = $ux
+    $pts = @(
+        [System.Drawing.PointF]::new($x1, $y1),
+        [System.Drawing.PointF]::new($x1 + $ux * 9 + $px * 5.5, $y1 + $uy * 9 + $py * 5.5),
+        [System.Drawing.PointF]::new($x1 + $ux * 18, $y1 + $uy * 18),
+        [System.Drawing.PointF]::new($x1 + $ux * 9 - $px * 5.5, $y1 + $uy * 9 - $py * 5.5)
+    )
+    $g.FillPolygon([System.Drawing.Brushes]::Black, $pts)
+}
+
+function Draw-UmlAssoc($g, [object[]]$pts, [string]$mult1, [float]$m1x, [float]$m1y, [string]$mult2, [float]$m2x, [float]$m2y, [bool]$compAtStart = $false) {
+    $pn = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.8)
+    Draw-Polyline $g $pn $pts
+    if ($compAtStart) {
+        Draw-CompositionDiamond $g $pts[0][0] $pts[0][1] $pts[1][0] $pts[1][1]
+    }
+    $fm = New-Object System.Drawing.Font("Segoe UI", 10.5, [System.Drawing.FontStyle]::Regular)
+    if ($mult1 -ne "") { $g.DrawString($mult1, $fm, [System.Drawing.Brushes]::Black, $m1x, $m1y) }
+    if ($mult2 -ne "") { $g.DrawString($mult2, $fm, [System.Drawing.Brushes]::Black, $m2x, $m2y) }
+    $pn.Dispose(); $fm.Dispose()
+}
+
+function Draw-UmlNode3D($g, [float]$x, [float]$y, [float]$w, [float]$h, [float]$d, [string]$stereotype, [string]$name, [bool]$topHeader = $true) {
+    $pn = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.9)
+    $topPts = @(
+        [System.Drawing.PointF]::new($x, $y),
+        [System.Drawing.PointF]::new($x + $d, $y - $d),
+        [System.Drawing.PointF]::new($x + $w + $d, $y - $d),
+        [System.Drawing.PointF]::new($x + $w, $y)
+    )
+    $rightPts = @(
+        [System.Drawing.PointF]::new($x + $w, $y),
+        [System.Drawing.PointF]::new($x + $w + $d, $y - $d),
+        [System.Drawing.PointF]::new($x + $w + $d, $y + $h - $d),
+        [System.Drawing.PointF]::new($x + $w, $y + $h)
+    )
+    $g.FillPolygon([System.Drawing.Brushes]::White, $topPts)
+    $g.DrawPolygon($pn, $topPts)
+    $g.FillPolygon([System.Drawing.Brushes]::White, $rightPts)
+    $g.DrawPolygon($pn, $rightPts)
+    $g.FillRectangle([System.Drawing.Brushes]::White, $x, $y, $w, $h)
+    $g.DrawRectangle($pn, $x, $y, $w, $h)
+
+    $sf = New-Object System.Drawing.StringFormat; $sf.Alignment = [System.Drawing.StringAlignment]::Center; $sf.LineAlignment = [System.Drawing.StringAlignment]::Center
+    $fs = New-Object System.Drawing.Font("Segoe UI", 10.5, [System.Drawing.FontStyle]::Italic)
+    $ft = New-Object System.Drawing.Font("Segoe UI", 12.5, [System.Drawing.FontStyle]::Bold)
+    if ($topHeader) {
+        $g.DrawString($stereotype, $fs, [System.Drawing.Brushes]::Black, ([System.Drawing.RectangleF]::new($x + 6, $y + 8, $w - 12, 22)), $sf)
+        $g.DrawString($name, $ft, [System.Drawing.Brushes]::Black, ([System.Drawing.RectangleF]::new($x + 6, $y + 30, $w - 12, 26)), $sf)
+    } else {
+        $cy = $y + ($h - 48) / 2
+        $g.DrawString($stereotype, $fs, [System.Drawing.Brushes]::Black, ([System.Drawing.RectangleF]::new($x + 6, $cy, $w - 12, 22)), $sf)
+        $g.DrawString($name, $ft, [System.Drawing.Brushes]::Black, ([System.Drawing.RectangleF]::new($x + 6, $cy + 22, $w - 12, 26)), $sf)
+    }
+    $pn.Dispose(); $sf.Dispose(); $fs.Dispose(); $ft.Dispose()
+}
+
+function Draw-UmlArtifact($g, [float]$x, [float]$y, [float]$w, [float]$h, [string]$name, [string]$stereotype = "«artifact»") {
+    $pn = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.6)
+    $g.FillRectangle([System.Drawing.Brushes]::White, $x, $y, $w, $h)
+    $g.DrawRectangle($pn, $x, $y, $w, $h)
+    $sf = New-Object System.Drawing.StringFormat; $sf.Alignment = [System.Drawing.StringAlignment]::Center; $sf.LineAlignment = [System.Drawing.StringAlignment]::Center
+    $fs = New-Object System.Drawing.Font("Segoe UI", 10.0, [System.Drawing.FontStyle]::Italic)
+    $ft = New-Object System.Drawing.Font("Segoe UI", 11.5, [System.Drawing.FontStyle]::Bold)
+    $g.DrawString($stereotype, $fs, [System.Drawing.Brushes]::Black, ([System.Drawing.RectangleF]::new($x + 4, $y + 6, $w - 8, 20)), $sf)
+    $g.DrawString($name, $ft, [System.Drawing.Brushes]::Black, ([System.Drawing.RectangleF]::new($x + 4, $y + 26, $w - 8, 26)), $sf)
+    $pn.Dispose(); $sf.Dispose(); $fs.Dispose(); $ft.Dispose()
+}
+
+# ============================================================================
+# 1. ARCH-COMPONENTS.PNG — UML 2.5 Component Diagram (1700 x 830)
+# ============================================================================
+$c = New-UmlCanvas 1700 830
+$g = $c.g
+
+# Left Package: AutoServiceClient
+Draw-UmlPackage $g 30 25 405 510 "AutoServiceClient" 205
+Draw-UmlComponent $g 70 85 325 85 "QML Views" "«component»"
+Draw-UmlComponent $g 70 225 325 85 "ViewModels" "«component»"
+Draw-UmlComponent $g 48 395 170 95 "SqliteCache" "«component»"
+Draw-UmlComponent $g 245 395 170 95 "CloudApiClient" "«component»"
+
+Draw-UmlDependency $g @(@(232,170), @(232,225)) "«use»" 268 197
+Draw-UmlDependency $g @(@(133,310), @(133,395)) "«use»" 133 352
+Draw-UmlDependency $g @(@(330,310), @(330,395)) "«use»" 330 352
+
+# Shared library below Client
+Draw-UmlComponent $g 70 645 325 95 "AutoServiceCore" "«library»"
+Draw-UmlDependency $g @(@(232,535), @(232,645)) "«use»" 232 590
+
+# Center Package: AutoServiceServer
+Draw-UmlPackage $g 520 25 815 570 "AutoServiceServer" 220
+Draw-UmlComponent $g 555 85 745 85 "REST API Gateway" "«component»"
+
+Draw-UmlComponent $g 555 245 225 95 "Auth & Vehicle" "«component»"
+Draw-UmlComponent $g 815 245 225 95 "Booking & Orders" "«component»"
+Draw-UmlComponent $g 1075 245 225 95 "Media & Reminders" "«component»"
+
+Draw-UmlDependency $g @(@(667,170), @(667,245)) "«use»" 667 207
+Draw-UmlDependency $g @(@(927,170), @(927,245)) "«use»" 927 207
+Draw-UmlDependency $g @(@(1187,170), @(1187,245)) "«use»" 1187 207
+
+Draw-UmlComponent $g 585 435 285 95 "PgRepository" "«component»"
+Draw-UmlComponent $g 980 435 285 95 "External Adapters" "«component»"
+
+Draw-UmlDependency $g @(@(667,340), @(667,435))
+Draw-UmlDependency $g @(@(890,340), @(890,388), @(775,388), @(775,435))
+Draw-UmlDependency $g @(@(965,340), @(965,388), @(1060,388), @(1060,435))
+Draw-UmlDependency $g @(@(1187,340), @(1187,435))
+
+# Persistence & External Components
+Draw-UmlComponent $g 585 670 285 95 "PostgreSQL 16" "«database»"
+Draw-UmlComponent $g 980 670 285 95 "MediaStorage" "«storage»"
+Draw-UmlComponent $g 1425 245 245 95 "NHTSA VIN API" "«external»"
+Draw-UmlComponent $g 1425 435 245 95 "FCM / APNs" "«external»"
+
+# External connections
+Draw-UmlDependency $g @(@(415,442), @(478,442), @(478,127), @(555,127)) "«HTTPS»" 478 275
+Draw-UmlDependency $g @(@(555,595), @(555,692), @(395,692)) "«use»" 478 692
+Draw-UmlDependency $g @(@(727,530), @(727,670)) "«SQL»" 727 630
+Draw-UmlDependency $g @(@(1122,530), @(1122,670)) "«FS»" 1122 630
+Draw-UmlDependency $g @(@(1265,462), @(1365,462), @(1365,292), @(1425,292)) "«HTTPS»" 1365 375
+Draw-UmlDependency $g @(@(1265,492), @(1425,492)) "«HTTPS»" 1355 492
+
+Save-UmlCanvas $c "arch-components.png"
+
+# ============================================================================
+# 2. ER-DATABASE.PNG — UML 2.5 Class Diagram (1700 x 845)
+# ============================================================================
+$c = New-UmlCanvas 1700 845
+$g = $c.g
+
+$cw = 340
+$hUser = Draw-UmlClass $g 65 25 $cw "User" @("- id : UUID", "- role : UserRole", "- fullName : String", "- phone : String", "- email : String")
+$hVeh  = Draw-UmlClass $g 480 25 $cw "Vehicle" @("- id : UUID", "- vin : String", "- brand : String", "- model : String", "- mileageKm : Int")
+$hOrd  = Draw-UmlClass $g 895 25 $cw "Order" @("- id : Long", "- slotStart : DateTime", "- slotEnd : DateTime", "- status : OrderStatus", "- totalByn : Decimal")
+$hReq  = Draw-UmlClass $g 1310 25 $cw "AdditionalWorkRequest" @("- id : UUID", "- title : String", "- priceByn : Decimal", "- decision : Decision")
+
+$hTok  = Draw-UmlClass $g 65 320 $cw "RefreshToken" @("- id : UUID", "- tokenHash : String", "- expiresAt : DateTime")
+$hRem  = Draw-UmlClass $g 480 320 $cw "MaintenanceReminder" @("- id : UUID", "- intervalKm : Int", "- nextDueDate : Date", "- isEnabled : Boolean")
+$hOSrv = Draw-UmlClass $g 895 320 $cw "OrderService" @("- serviceName : String", "- priceByn : Decimal", "- durationMin : Int")
+$hPho  = Draw-UmlClass $g 1310 320 $cw "OrderPhoto" @("- id : UUID", "- storageKey : String", "- sizeBytes : Int")
+
+$hAud  = Draw-UmlClass $g 65 605 $cw "AuditLog" @("- id : Long", "- action : String", "- targetEntity : String", "- createdAt : DateTime")
+$hBox  = Draw-UmlClass $g 480 605 $cw "ServiceBox" @("- id : Int", "- number : Int", "- workStart : Time", "- workEnd : Time")
+$hCat  = Draw-UmlClass $g 895 605 $cw "ServiceCatalog" @("- id : Int", "- code : String", "- name : String", "- basePriceByn : Decimal")
+$hSql  = Draw-UmlClass $g 1310 605 $cw "OfflineCache" @("- vehicles : List", "- catalog : List", "- orderHistory : List") "«SQLite»"
+
+# Associations (0 crossings)
+Draw-UmlAssoc $g @(@(405,105), @(480,105)) "1" 415 82 "0..*" 446 82 $false
+Draw-UmlAssoc $g @(@(235,(25+$hUser)), @(235,320)) "1" 244 198 "0..*" 244 292 $true
+Draw-UmlAssoc $g @(@(65,105), @(26,105), @(26,685), @(65,685)) "1" 38 82 "0..*" 29 662 $false
+Draw-UmlAssoc $g @(@(650,(25+$hVeh)), @(650,320)) "1" 658 198 "0..1" 658 292 $true
+Draw-UmlAssoc $g @(@(820,105), @(895,105)) "1" 830 82 "0..*" 860 82 $false
+Draw-UmlAssoc $g @(@(820,685), @(855,685), @(855,150), @(895,150)) "1" 828 662 "0..*" 860 128 $false
+Draw-UmlAssoc $g @(@(1065,(25+$hOrd)), @(1065,320)) "1" 1074 198 "1..*" 1074 292 $true
+Draw-UmlAssoc $g @(@(1065,605), @(1065,(320+$hOSrv))) "1" 1074 578 "0..*" 1074 475 $false
+Draw-UmlAssoc $g @(@(1235,105), @(1310,105)) "1" 1255 82 "0..*" 1276 82 $true
+Draw-UmlAssoc $g @(@(1480,(25+$hReq)), @(1480,320)) "1" 1488 175 "0..3" 1488 292 $true
+Draw-UmlDependency $g @(@(1310,685), @(1235,685)) "«sync»" 1272 685
+
+Save-UmlCanvas $c "er-database.png"
+
+# ============================================================================
+# 3. SEQ-BOOKING-EXTRA.PNG — UML 2.5 Sequence Diagram (1700 x 920)
+# ============================================================================
+$c = New-UmlCanvas 1700 920
+$g = $c.g
+
+$actors = @(
+    @{ x = 155; name = ":Клиент 1" },
+    @{ x = 435; name = ":Клиент 2" },
+    @{ x = 715; name = ":Cloud API" },
+    @{ x = 995; name = ":PostgreSQL" },
+    @{ x = 1275; name = ":MediaStorage" },
+    @{ x = 1545; name = ":Мастер" }
+)
+
+$pnSolid = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.9)
+$pnDash  = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.7)
+$pnDash.DashStyle = [System.Drawing.Drawing2D.DashStyle]::Dash
+$sfC = New-Object System.Drawing.StringFormat; $sfC.Alignment = [System.Drawing.StringAlignment]::Center; $sfC.LineAlignment = [System.Drawing.StringAlignment]::Center
+$fAct = New-Object System.Drawing.Font("Segoe UI", 12.0, [System.Drawing.FontStyle]::Bold)
+
+foreach ($a in $actors) {
+    $g.DrawLine($pnDash, $a.x, 72, $a.x, 900)
+    $g.FillRectangle([System.Drawing.Brushes]::White, ($a.x - 102), 20, 204, 52)
+    $g.DrawRectangle($pnSolid, ($a.x - 102), 20, 204, 52)
+    $g.DrawString($a.name, $fAct, [System.Drawing.Brushes]::Black, ([System.Drawing.RectangleF]::new(($a.x - 100), 22, 200, 48)), $sfC)
+}
+
+function Draw-SeqFrame($g, [float]$x, [float]$y, [float]$w, [float]$h, [string]$tag) {
+    $pn = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.8)
+    $g.DrawRectangle($pn, $x, $y, $w, $h)
+    $ft = New-Object System.Drawing.Font("Segoe UI", 11.0, [System.Drawing.FontStyle]::Bold)
+    $sz = $g.MeasureString($tag, $ft)
+    $pw = $sz.Width + 24; $ph = 30
+    $pent = @(
+        [System.Drawing.PointF]::new($x, $y),
+        [System.Drawing.PointF]::new($x + $pw, $y),
+        [System.Drawing.PointF]::new($x + $pw, $y + $ph - 8),
+        [System.Drawing.PointF]::new($x + $pw - 10, $y + $ph),
+        [System.Drawing.PointF]::new($x, $y + $ph)
+    )
+    $g.FillPolygon([System.Drawing.Brushes]::White, $pent)
+    $g.DrawPolygon($pn, $pent)
+    $g.DrawString($tag, $ft, [System.Drawing.Brushes]::Black, ($x + 8), ($y + 5))
+    $pn.Dispose(); $ft.Dispose()
+}
+
+function Draw-Act($g, [float]$x, [float]$y1, [float]$y2) {
+    $pn = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.6)
+    $g.FillRectangle([System.Drawing.Brushes]::White, ($x - 7), $y1, 14, ($y2 - $y1))
+    $g.DrawRectangle($pn, ($x - 7), $y1, 14, ($y2 - $y1))
+    $pn.Dispose()
+}
+
+function Draw-SeqMsg($g, [float]$x1, [float]$x2, [float]$y, [string]$label, [string]$kind = "sync") {
+    $pn = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.8)
+    if ($kind -eq "reply") { $pn.DashStyle = [System.Drawing.Drawing2D.DashStyle]::Dash }
+    $g.DrawLine($pn, $x1, $y, $x2, $y)
+    if ($kind -eq "sync") {
+        Draw-ArrowHeadFilled $g $x1 $y $x2 $y 12 5.5
+    } else {
+        Draw-ArrowHeadOpen $g $pn $x1 $y $x2 $y 12 5.5
+    }
+    $lx = ($x1 + $x2) / 2
+    Draw-LabelPill $g $label $lx ($y - 16) 11.0
+    $pn.Dispose()
+}
+
+Draw-SeqFrame $g 35 90 1630 375 "sd Бронирование слота"
+Draw-SeqFrame $g 35 480 1630 420 "sd Доп. работы и фотоотчёт"
+
+# Activation bars Frame 1
+Draw-Act $g 155 148 310
+Draw-Act $g 435 190 436
+Draw-Act $g 715 148 436
+Draw-Act $g 995 232 394
+
+# Messages Frame 1
+Draw-SeqMsg $g 162 708 148 "1: POST /orders (slot)" "sync"
+Draw-SeqMsg $g 442 708 190 "2: POST /orders (slot)" "sync"
+Draw-SeqMsg $g 722 988 232 "3: lockBox() + INSERT" "sync"
+Draw-SeqMsg $g 988 722 272 "4: COMMIT (#1042)" "reply"
+Draw-SeqMsg $g 708 162 310 "5: 201 Created" "reply"
+Draw-SeqMsg $g 722 988 352 "6: INSERT order" "sync"
+Draw-SeqMsg $g 988 722 394 "7: conflict (23P01)" "reply"
+Draw-SeqMsg $g 708 442 436 "8: 409 Conflict" "reply"
+
+# Activation bars Frame 2
+Draw-Act $g 1545 538 660
+Draw-Act $g 155  702 878
+Draw-Act $g 715  538 878
+Draw-Act $g 1275 578 742
+Draw-Act $g 995  618 842
+
+# Messages Frame 2
+Draw-SeqMsg $g 1538 722 536 "9: createExtraWork(photos)" "sync"
+Draw-SeqMsg $g 722 1268 576 "10: savePhotos(JPEG)" "sync"
+Draw-SeqMsg $g 722 988 616 "11: insertRequest()" "sync"
+Draw-SeqMsg $g 722 1538 656 "12: sendPush()" "async"
+Draw-SeqMsg $g 162 708 696 "13: GET /photos/{id}" "sync"
+Draw-SeqMsg $g 722 1268 734 "14: loadPhoto()" "sync"
+Draw-SeqMsg $g 708 162 772 "15: 200 image/jpeg" "reply"
+Draw-SeqMsg $g 162 708 806 "16: approveExtraWork()" "sync"
+Draw-SeqMsg $g 722 988 844 "17: updateTotal() + audit" "sync"
+Draw-SeqMsg $g 708 162 878 "18: 200 OK" "reply"
+
+$pnSolid.Dispose(); $pnDash.Dispose(); $sfC.Dispose(); $fAct.Dispose()
+Save-UmlCanvas $c "seq-booking-extra.png"
+
+# ============================================================================
+# 4. STATE-ORDER.PNG — UML 2.5 State Machine Diagram (1700 x 520)
+# ============================================================================
+$c = New-UmlCanvas 1700 520
+$g = $c.g
+
+function Draw-UmlState($g, [float]$x, [float]$y, [float]$w, [float]$h, [string]$name) {
+    $r = 18; $d = $r * 2
+    $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $path.AddArc($x, $y, $d, $d, 180, 90)
+    $path.AddArc($x + $w - $d, $y, $d, $d, 270, 90)
+    $path.AddArc($x + $w - $d, $y + $h - $d, $d, $d, 0, 90)
+    $path.AddArc($x, $y + $h - $d, $d, $d, 90, 90)
+    $path.CloseFigure()
+    $g.FillPath([System.Drawing.Brushes]::White, $path)
+    $pn = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 2.0)
+    $g.DrawPath($pn, $path)
+    $sf = New-Object System.Drawing.StringFormat; $sf.Alignment = [System.Drawing.StringAlignment]::Center; $sf.LineAlignment = [System.Drawing.StringAlignment]::Center
+    $ft = New-Object System.Drawing.Font("Segoe UI", 13.5, [System.Drawing.FontStyle]::Bold)
+    $g.DrawString($name, $ft, [System.Drawing.Brushes]::Black, ([System.Drawing.RectangleF]::new($x + 4, $y + 4, $w - 8, $h - 8)), $sf)
+    $path.Dispose(); $pn.Dispose(); $sf.Dispose(); $ft.Dispose()
+}
+
+function Draw-StateTrans($g, [object[]]$pts, [string]$label = "", [float]$lx = -1, [float]$ly = -1) {
+    $pn = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.9)
+    Draw-Polyline $g $pn $pts
+    $n = $pts.Count
+    Draw-ArrowHeadOpen $g $pn $pts[$n-2][0] $pts[$n-2][1] $pts[$n-1][0] $pts[$n-1][1]
+    if ($label -ne "") {
+        if ($lx -lt 0) { $lx = ($pts[0][0] + $pts[$n-1][0]) / 2; $ly = ($pts[0][1] + $pts[$n-1][1]) / 2 - 22 }
+        Draw-LabelPill $g $label $lx $ly 10.5
+    }
+    $pn.Dispose()
+}
+
+$pnF = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 2.0)
+# Initial pseudo-state
+$g.FillEllipse([System.Drawing.Brushes]::Black, 26, 152, 28, 28)
+
+# Transitions drawn first so labels never clip state box borders
+Draw-StateTrans $g @(@(54,166), @(170,166)) "createOrder()" 112 140
+Draw-StateTrans $g @(@(215,130), @(215,72), @(285,72), @(285,130)) "reschedule [>= 2 ч]" 250 50
+Draw-StateTrans $g @(@(250,202), @(250,385)) "cancel [>= 2 ч]" 318 293
+Draw-StateTrans $g @(@(330,421), @(405,421))
+
+Draw-StateTrans $g @(@(330,166), @(430,166)) "accept()" 380 140
+Draw-StateTrans $g @(@(580,166), @(680,166)) "diagnose()" 630 140
+Draw-StateTrans $g @(@(835,166), @(935,166)) "startWork()" 885 140
+Draw-StateTrans $g @(@(1090,166), @(1195,166)) "finishWork()" 1142 140
+Draw-StateTrans $g @(@(1335,166), @(1440,166)) "closeOrder()" 1387 140
+Draw-StateTrans $g @(@(1595,166), @(1648,166))
+
+Draw-StateTrans $g @(@(757,202), @(757,300), @(830,300), @(830,385)) "requestExtraWork()" 730 278
+Draw-StateTrans $g @(@(980,202), @(980,385)) "requestExtraWork()" 980 293
+Draw-StateTrans $g @(@(1025,421), @(1080,421), @(1080,202)) "clientDecision()" 1145 310
+
+# States top row (y=130, h=72)
+Draw-UmlState $g 170 130 160 72 "Scheduled"
+Draw-UmlState $g 430 130 150 72 "Accepted"
+Draw-UmlState $g 680 130 155 72 "Diagnostics"
+Draw-UmlState $g 935 130 155 72 "InProgress"
+Draw-UmlState $g 1195 130 140 72 "Ready"
+Draw-UmlState $g 1440 130 155 72 "Completed"
+
+# Final bullseye top-right
+$g.DrawEllipse($pnF, 1648, 150, 32, 32)
+$g.FillEllipse([System.Drawing.Brushes]::Black, 1654, 156, 20, 20)
+
+# Bottom row states
+Draw-UmlState $g 170 385 160 72 "Cancelled"
+$g.DrawEllipse($pnF, 405, 405, 32, 32)
+$g.FillEllipse([System.Drawing.Brushes]::Black, 411, 411, 20, 20)
+
+Draw-UmlState $g 780 385 245 72 "ExtraWorkApproval"
+
+$pnF.Dispose()
+Save-UmlCanvas $c "state-order.png"
+
+# ============================================================================
+# 5. DEPLOYMENT.PNG — UML 2.5 Deployment Diagram (1700 x 720)
+# ============================================================================
+$c = New-UmlCanvas 1700 720
+$g = $c.g
+
+# Left nodes (Clients)
+Draw-UmlNode3D $g 30 50 345 270 14 "«device»" "Клиент / Мастер" $true
+Draw-UmlArtifact $g 55 125 295 65 "AutoServiceClient (Qt Quick)" "«artifact»"
+Draw-UmlArtifact $g 55 215 295 65 "SQLite Cache" "«artifact»"
+
+Draw-UmlNode3D $g 30 420 345 190 14 "«device»" "ПК Администратора" $true
+Draw-UmlArtifact $g 55 500 295 65 "AutoServiceClient (Desktop)" "«artifact»"
+
+# Center Server Node (Docker Compose)
+Draw-UmlNode3D $g 500 40 775 650 16 "«executionEnvironment»" "Сервер СТО (Docker Compose)" $true
+
+Draw-UmlNode3D $g 540 140 230 110 10 "«container»" "nginx" $false
+Draw-UmlNode3D $g 910 140 315 110 10 "«container»" "autoservice-api" $false
+Draw-UmlNode3D $g 540 345 290 110 10 "«database»" "PostgreSQL 16" $false
+Draw-UmlNode3D $g 935 345 290 110 10 "«storage»" "Media Volume" $false
+Draw-UmlNode3D $g 655 550 470 100 10 "«container»" "backup-cron" $false
+
+# Right External Nodes
+Draw-UmlNode3D $g 1395 140 265 110 12 "«external»" "NHTSA VIN API" $false
+Draw-UmlNode3D $g 1395 345 265 110 12 "«external»" "FCM / APNs" $false
+
+# Communication paths (solid black UML associations)
+$pnC = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.9)
+
+# Client -> nginx (exit cleanly from 3D right edge x+w+d = 389)
+Draw-Polyline $g $pnC @(@(389,185), @(540,185))
+Draw-LabelPill $g "«HTTPS / TLS»" 452 185 11.0
+Draw-Polyline $g $pnC @(@(389,515), @(455,515), @(455,220), @(540,220))
+Draw-LabelPill $g "«HTTPS / TLS»" 455 370 11.0
+
+# Internal server paths (connect cleanly outside 3D bevels)
+Draw-Polyline $g $pnC @(@(780,195), @(910,195))
+Draw-LabelPill $g "«HTTP»" 845 195 11.0
+
+Draw-Polyline $g $pnC @(@(985,250), @(985,292), @(690,292), @(690,335))
+Draw-LabelPill $g "«TCP:5432»" 838 292 11.0
+
+Draw-Polyline $g $pnC @(@(1100,250), @(1100,335))
+Draw-LabelPill $g "«FS»" 1100 292 11.0
+
+Draw-Polyline $g $pnC @(@(685,455), @(685,498), @(795,498), @(795,540))
+Draw-LabelPill $g "«pg_dump»" 720 498 10.5
+
+Draw-Polyline $g $pnC @(@(1080,455), @(1080,498), @(995,498), @(995,540))
+Draw-LabelPill $g "«rsync»" 1055 498 10.5
+
+# Server -> External paths (exit cleanly from autoservice-api 3D right edge 1225+10 = 1235)
+Draw-Polyline $g $pnC @(@(1235,195), @(1395,195))
+Draw-LabelPill $g "«HTTPS»" 1338 195 11.0
+
+Draw-Polyline $g $pnC @(@(1235,225), @(1338,225), @(1338,400), @(1395,400))
+Draw-LabelPill $g "«HTTPS»" 1338 312 11.0
+
+$pnC.Dispose()
+Save-UmlCanvas $c "deployment.png"
+
+# ============================================================================
+# 6. PLANS-COMPARISON.PNG — Headerless Color Chart (1700 x 913)
+# ============================================================================
+function Draw-ChartRoundRect($g, $brush, $pen, [float]$x, [float]$y, [float]$w, [float]$h, [float]$r) {
     $path = New-Object System.Drawing.Drawing2D.GraphicsPath
     $d = $r * 2
     $path.AddArc($x, $y, $d, $d, 180, 90)
@@ -34,363 +615,16 @@ function Draw-RoundRect($g, $brush, $pen, [float]$x, [float]$y, [float]$w, [floa
     $path.Dispose()
 }
 
-function Draw-Arrow($g, $pen, [float]$x1, [float]$y1, [float]$x2, [float]$y2, [string]$label = "", [float]$lxOffset = 0, [float]$lyOffset = -16, [bool]$dashed = $false) {
-    $p = $pen.Clone()
-    if ($dashed) { $p.DashStyle = [System.Drawing.Drawing2D.DashStyle]::Dash }
-    $cap = New-Object System.Drawing.Drawing2D.AdjustableArrowCap(5, 6, $true)
-    $p.CustomEndCap = $cap
-    $g.DrawLine($p, $x1, $y1, $x2, $y2)
-    if ($label -ne "") {
-        $f = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Regular)
-        $mx = ($x1 + $x2) / 2 + $lxOffset
-        $my = ($y1 + $y2) / 2 + $lyOffset
-        $sz = $g.MeasureString($label, $f)
-        $bg = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(245, 255, 255, 255))
-        $g.FillRectangle($bg, $mx - $sz.Width/2 - 3, $my - 1, $sz.Width + 6, $sz.Height + 1)
-        $tb = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::Black)
-        $g.DrawString($label, $f, $tb, $mx - $sz.Width/2, $my)
-        $f.Dispose(); $bg.Dispose(); $tb.Dispose()
-    }
-    $p.Dispose(); $cap.Dispose()
-}
+$baseW = 1480.0; $baseH = 795.0
+$sc = 1700.0 / $baseW
+$chBmp = New-Object System.Drawing.Bitmap(1700, [int][Math]::Round($baseH * $sc))
+$g = [System.Drawing.Graphics]::FromImage($chBmp)
+$g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+$g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAliasGridFit
+$g.ScaleTransform([single]$sc, [single]$sc)
+$g.Clear([System.Drawing.Color]::White)
 
-function Draw-BoxBW($g, [float]$x, [float]$y, [float]$w, [float]$h, [string]$title, [string]$subtitle, [System.Drawing.Color]$fill, [float]$penWidth = 1.6, [string]$tag = "", [bool]$dashedBorder = $false) {
-    $br = New-Object System.Drawing.SolidBrush($fill)
-    $pn = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, $penWidth)
-    if ($dashedBorder) { $pn.DashStyle = [System.Drawing.Drawing2D.DashStyle]::Dash }
-    Draw-RoundRect $g $br $pn $x $y $w $h 6
-    $sf = New-Object System.Drawing.StringFormat
-    $sf.Alignment = [System.Drawing.StringAlignment]::Center
-    $sf.LineAlignment = [System.Drawing.StringAlignment]::Near
-
-    $yCur = $y + 8
-    if ($tag -ne "") {
-        $ftag = New-Object System.Drawing.Font("Segoe UI", 8.5, [System.Drawing.FontStyle]::Italic)
-        $btag = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(55, 55, 55))
-        $g.DrawString($tag, $ftag, $btag, ([System.Drawing.RectangleF]::new(($x + 6), $yCur, ($w - 12), 18)), $sf)
-        $yCur += 16
-        $ftag.Dispose(); $btag.Dispose()
-    }
-    $ft = New-Object System.Drawing.Font("Segoe UI", 10.5, [System.Drawing.FontStyle]::Bold)
-    $bt = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::Black)
-    $g.DrawString($title, $ft, $bt, ([System.Drawing.RectangleF]::new(($x + 6), $yCur, ($w - 12), 38)), $sf)
-    $yCur += $(if ($title.Contains("`n")) { 36 } else { 22 })
-    if ($subtitle -ne "") {
-        $fs = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Regular)
-        $bs = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(30, 30, 30))
-        $g.DrawString($subtitle, $fs, $bs, ([System.Drawing.RectangleF]::new(($x + 8), $yCur, ($w - 16), ($h - ($yCur - $y) - 6))), $sf)
-        $fs.Dispose(); $bs.Dispose()
-    }
-    $br.Dispose(); $pn.Dispose(); $ft.Dispose(); $bt.Dispose(); $sf.Dispose()
-}
-
-function Draw-HeaderBW($g, [int]$w, [string]$title, [string]$subtitle) {
-    $bg = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::White)
-    $pn = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.5)
-    $g.FillRectangle($bg, 0, 0, $w, 56)
-    $g.DrawLine($pn, 0, 56, $w, 56)
-    $ft = New-Object System.Drawing.Font("Segoe UI", 13.5, [System.Drawing.FontStyle]::Bold)
-    $fs = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Regular)
-    $bt = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::Black)
-    $bs = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(40, 40, 40))
-    $g.DrawString($title, $ft, $bt, 18, 8)
-    $g.DrawString($subtitle, $fs, $bs, 18, 33)
-    $bg.Dispose(); $pn.Dispose(); $ft.Dispose(); $fs.Dispose(); $bt.Dispose(); $bs.Dispose()
-}
-
-# Pure B&W no-fill palette for ALL 5 architecture diagrams (white backgrounds, crisp black lines & text)
-$colWhite = [System.Drawing.Color]::White
-$colTint1 = [System.Drawing.Color]::White
-$colTint2 = [System.Drawing.Color]::White
-$colTint3 = [System.Drawing.Color]::White
-
-$penBW     = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.7)
-$penBWBold = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 2.1)
-$penBWGray = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(90, 90, 90), 1.6)
-
-# ============================================================================
-# 1. ARCH-COMPONENTS.PNG (DV-002 — STRICTLY B&W)
-# ============================================================================
-$c = New-Canvas 1460 820
-$g = $c.g
-Draw-HeaderBW $g 1460 "DV-002: Компонентная архитектура AutoService v1.0 (C4 / MVVM + Layered)" "Связанные решения: ADR-0001, ADR-0002, ADR-0003, ADR-0005, ADR-0006"
-
-# Client container
-Draw-RoundRect $g (New-Object System.Drawing.SolidBrush($colTint1)) (New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 2)) 24 80 410 520 8
-$g.DrawString("AutoServiceClient (Qt Quick / C++17, MVVM)", (New-Object System.Drawing.Font("Segoe UI", 11, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::Black, 38, 90)
-
-Draw-BoxBW $g 44 125 370 110 "QML Views (Презентационный слой)" "Auth, Register, Garage, AddCar, Booking/History,`nStaffPanel, PhotoGallery (F15), Reminders (F16)" $colWhite 1.6 "<<UI / зона задач Junior>>"
-Draw-BoxBW $g 44 265 370 100 "C++ ViewModels (Состояние и команды)" "AuthVM, GarageVM, BookingVM, StaffVM, HistoryVM`n(Q_PROPERTY, сигналы/слоты, валидация форм)" $colWhite 1.6 "<<ViewModel>>"
-Draw-BoxBW $g 44 395 175 100 "CloudApiClient" "HTTPS/TLS 1.3 + JWT`nJSON REST / Multipart`nSecureTokenStore" $colWhite 1.5 "<<Network>>"
-Draw-BoxBW $g 239 395 175 100 "SqliteCacheRepo" "Read-only кэш`nPull-синхронизация`nJsonExporter (F11)" $colWhite 1.5 "<<Local Data>>"
-Draw-BoxBW $g 239 520 175 62 "SQLite (Клиент)" "Гараж + история (<200 мс)" $colTint2 1.6 ""
-
-Draw-Arrow $g $penBW 229 235 229 265 "bindings" 40 -10
-Draw-Arrow $g $penBW 150 365 130 395 "" 0 0
-Draw-Arrow $g $penBW 305 365 325 395 "" 0 0
-Draw-Arrow $g $penBW 326 495 326 520 "SQL" 22 -8
-
-# Shared Core library
-Draw-BoxBW $g 24 635 410 150 "AutoServiceCore (Статическая библиотека C++17)" "Общие DTO (User, Vehicle, Order, ServiceItem, Reminder)`nVinValidator (ISO 3779) | PriceCalculator (коэфф. кузова + скидка 10%)`nOrderStateMachine | Без зависимостей от Qt GUI и СУБД" $colTint2 2.0 "<<Shared Domain Library / ADR-0003>>"
-
-# Server container
-Draw-RoundRect $g (New-Object System.Drawing.SolidBrush($colTint1)) (New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 2)) 510 80 610 705 8
-$g.DrawString("AutoServiceServer – Cloud API (C++17, Layered + Repository)", (New-Object System.Drawing.Font("Segoe UI", 11, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::Black, 526, 90)
-
-Draw-BoxBW $g 530 125 570 95 "Transport, Security & Observability Layer" "REST Router /api/v1/* | JwtAuthMiddleware | RbacGuard (client/master/admin)`nRateLimitGuard (5 попыток -> 15 мин блок) | X-Request-ID JSON Logger | GET /health" $colWhite 1.8 "<<Gateway / ADR-0002>>"
-
-Draw-BoxBW $g 530 250 180 115 "Auth & Vehicle`nServices" "Регистрация (99-З)`nJWT, гараж, VIN`nпробег (F02, F03)" $colWhite 1.5 "<<Domain>>"
-Draw-BoxBW $g 725 250 180 115 "Booking & Workflow`nServices" "ACID-слоты (F06)`nСтатусы, доп. работы`nАудит (F07-F09)" $colWhite 1.5 "<<Domain>>"
-Draw-BoxBW $g 920 250 180 115 "Media & Reminder`nServices" "Фотоотчёт F15 (JPEG)`nПланировщик ТО F16`nЗагрузка СТО F14" $colWhite 1.5 "<<Domain / R2>>"
-
-Draw-BoxBW $g 530 400 275 110 "PgRepository (ACID Data Access)" "Параметризованный SQL (anti-SQLi)`nSELECT FOR UPDATE + EXCLUDE gist`nImmutable AuditLog & History" $colWhite 1.6 "<<Persistence / ADR-0004>>"
-Draw-BoxBW $g 825 400 275 110 "External Adapters & Media" "NhtsaVinAdapter (3s, 2 retry, cache)`nPushQueueWorker (async FCM/APNs)`nLocalMediaStorage (IMediaStorage)" $colWhite 1.6 "<<Adapters / ADR-0005, 0006>>"
-
-Draw-BoxBW $g 530 555 275 110 "PostgreSQL 16 (Мастер-БД)" "11 таблиц (users, vehicles, orders,`norder_photos, maintenance_reminders,`naudit_log) + pg_dump backup" $colTint2 1.8 "<<Database / ADR-0001>>"
-Draw-BoxBW $g 825 555 275 110 "Media Volume (Docker)" "/var/lib/autoservice/media`nСжатые JPEG <= 500 КБ (UUID)`nДоступ строго по JWT/RBAC" $colTint2 1.8 "<<File Storage / ADR-0006>>"
-
-Draw-BoxBW $g 530 695 570 72 "Логи и мониторинг: JSON stdout/file + /health check + ежедневный backup-cron (RTO <= 30 мин)" "" $colWhite 1.4 ""
-
-# Internal server arrows
-Draw-Arrow $g $penBW 620 220 620 250 "" 0 0
-Draw-Arrow $g $penBW 815 220 815 250 "" 0 0
-Draw-Arrow $g $penBW 1010 220 1010 250 "" 0 0
-Draw-Arrow $g $penBW 620 365 650 400 "" 0 0
-Draw-Arrow $g $penBW 815 365 720 400 "" 0 0
-Draw-Arrow $g $penBW 850 365 920 400 "" 0 0
-Draw-Arrow $g $penBW 1010 365 980 400 "" 0 0
-Draw-Arrow $g $penBW 667 510 667 555 "libpq / SQL" 45 -8
-Draw-Arrow $g $penBW 962 510 962 555 "JPEG <=500KB" 52 -8
-
-# External systems (dashed borders in B&W)
-Draw-BoxBW $g 1185 250 250 130 "NHTSA VIN API" "vpic.nhtsa.dot.gov/api`nДекодирование 17-зн. VIN`n(таймаут 3 с -> ручной ввод)" $colWhite 1.7 "<<External System>>" $true
-Draw-BoxBW $g 1185 430 250 130 "FCM / APNs Push" "Доставка Push-событий:`nГотов к выдаче, Доп. работы,`nНапоминания о ТО (F16)" $colWhite 1.7 "<<External System>>" $true
-Draw-BoxBW $g 1185 615 250 105 "API курсов валют (USD)" "Исключён в Раунде 2`n(F13 отменён, расчёты`nтолько в BYN)" $colTint2 1.2 "<<Removed in R2>>" $true
-
-# Cross-boundary arrows
-Draw-Arrow $g $penBWBold 414 445 530 175 "HTTPS / REST`n+ Bearer JWT" -6 -24
-Draw-Arrow $g $penBW 229 600 229 635 "links" 26 -8 $true
-Draw-Arrow $g $penBW 434 710 510 320 "uses Core`n(DTO/Calc)" -12 -20 $true
-Draw-Arrow $g $penBW 1100 435 1185 320 "HTTPS`nVIN" 0 -18
-Draw-Arrow $g $penBW 1100 475 1185 495 "Push`nAPI" 0 -18
-
-$g.DrawRectangle((New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.2)), 0, 0, 1459, 819)
-Save-Canvas $c "arch-components.png"
-
-# ============================================================================
-# 2. ER-DATABASE.PNG (DV-003 — STRICTLY B&W)
-# ============================================================================
-$c = New-Canvas 1480 860
-$g = $c.g
-Draw-HeaderBW $g 1480 "DV-003: Логическая ER-модель БД PostgreSQL (11 таблиц) и локального кэша SQLite" "Связанные решения: ADR-0001, ADR-0004, ADR-0006 | Все запросы параметризованы (REQ-SEC-006)"
-
-function Draw-EntityBW($g, [float]$x, [float]$y, [float]$w, [string]$name, [string[]]$fields, [bool]$isCore = $true) {
-    $rowH = 19
-    $h = 30 + $fields.Count * $rowH + 6
-    $bg = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::White)
-    $pn = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.6)
-    if (-not $isCore) { $pn.DashStyle = [System.Drawing.Drawing2D.DashStyle]::Dash }
-    $pnSep = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.4)
-    $g.FillRectangle($bg, $x, $y, $w, $h)
-    $g.DrawRectangle($pn, $x, $y, $w, $h)
-    $g.DrawLine($pnSep, $x, $y + 28, $x + $w, $y + 28)
-    $ft = New-Object System.Drawing.Font("Consolas", 10, [System.Drawing.FontStyle]::Bold)
-    $ff = New-Object System.Drawing.Font("Consolas", 8.8, [System.Drawing.FontStyle]::Regular)
-    $ffb = New-Object System.Drawing.Font("Consolas", 8.8, [System.Drawing.FontStyle]::Bold)
-    $g.DrawString($name, $ft, [System.Drawing.Brushes]::Black, $x + 8, $y + 6)
-    $cy = $y + 32
-    foreach ($fld in $fields) {
-        $useFont = if ($fld.StartsWith("PK") -or $fld.StartsWith("FK")) { $ffb } else { $ff }
-        $g.DrawString($fld, $useFont, [System.Drawing.Brushes]::Black, $x + 8, $cy)
-        $cy += $rowH
-    }
-    $bg.Dispose(); $pn.Dispose(); $pnSep.Dispose(); $ft.Dispose(); $ff.Dispose(); $ffb.Dispose()
-    return $h
-}
-
-$null = Draw-EntityBW $g 30 80 265 "users" @("PK id : UUID","   role : ENUM(client,master,admin)","   full_name : VARCHAR(120)","   phone : VARCHAR(20) UNIQUE","   email : VARCHAR(120) UNIQUE","   password_hash : TEXT (Argon2id)","FK box_id : INT NULL -> service_boxes","   failed_attempts : SMALLINT","   locked_until : TIMESTAMPTZ","   consent_at : TIMESTAMPTZ (99-З)") $true
-$null = Draw-EntityBW $g 30 340 265 "refresh_tokens" @("PK id : UUID","FK user_id : UUID -> users","   token_hash : CHAR(64)","   expires_at : TIMESTAMPTZ","   revoked_at : TIMESTAMPTZ NULL") $true
-$null = Draw-EntityBW $g 30 505 265 "audit_log (APPEND-ONLY)" @("PK id : BIGSERIAL","FK actor_id : UUID -> users","   action : VARCHAR(64)","   target_entity : VARCHAR(40)","   target_id : TEXT","   payload_jsonb : JSONB","   created_at : TIMESTAMPTZ") $true
-
-$null = Draw-EntityBW $g 365 80 275 "vehicles" @("PK id : UUID","FK owner_id : UUID -> users","   vin : CHAR(17) (ISO 3779)","   brand : VARCHAR(50)","   model : VARCHAR(60)","   year : SMALLINT","   mileage_km : INT","   plate_number : VARCHAR(20)","   body_type : VARCHAR(30)","   body_coeff : NUMERIC(3,2)") $true
-$null = Draw-EntityBW $g 365 340 275 "maintenance_reminders [NEW R2]" @("PK id : UUID","FK vehicle_id : UUID UNIQUE","   interval_km : INT (def 10000)","   interval_months : INT (def 12)","   next_due_date : DATE","   next_due_km : INT","   notified_at : TIMESTAMPTZ","   is_enabled : BOOLEAN") $false
-$null = Draw-EntityBW $g 365 565 275 "service_boxes" @("PK id : SERIAL","   number : SMALLINT UNIQUE","   work_start : TIME (09:00)","   work_end : TIME (21:00)","   is_active : BOOLEAN") $true
-
-$null = Draw-EntityBW $g 710 80 310 "orders (EXCLUDE gist slots)" @("PK id : BIGSERIAL","FK vehicle_id : UUID -> vehicles","FK box_id : INT -> service_boxes","   slot_start : TIMESTAMPTZ","   slot_end : TIMESTAMPTZ","   status : ENUM(7 states)","   mileage_at_visit : INT","   subtotal_byn : NUMERIC(10,2)","   discount_byn : NUMERIC(10,2)","   total_byn : NUMERIC(10,2)","   created_at : TIMESTAMPTZ") $true
-$null = Draw-EntityBW $g 710 365 310 "order_services (Snapshot)" @("PK (order_id, service_id)","FK order_id : BIGINT -> orders","FK service_id : INT -> catalog","   service_name_snap : VARCHAR(80)","   price_snap_byn : NUMERIC(10,2)","   duration_snap_min : INT") $true
-$null = Draw-EntityBW $g 710 550 310 "service_catalog" @("PK id : SERIAL","   code : VARCHAR(32) UNIQUE","   name : VARCHAR(80)","   base_price_byn : NUMERIC(10,2)","   base_duration_min : INT","   use_body_coeff : BOOLEAN","   is_active : BOOLEAN") $true
-
-$null = Draw-EntityBW $g 1095 80 355 "additional_work_requests" @("PK id : UUID","FK order_id : BIGINT -> orders","FK master_id : UUID -> users","   title : VARCHAR(140)","   price_byn : NUMERIC(10,2)","   comment : TEXT","   decision : ENUM(pending,approved,rejected)","   decided_at : TIMESTAMPTZ NULL") $true
-$null = Draw-EntityBW $g 1095 310 355 "order_photos [F15 – NEW R2]" @("PK id : UUID","FK request_id : UUID -> add_work_req","   storage_key : VARCHAR(120) (UUID)","   mime_type : VARCHAR(32) (image/jpeg)","   size_bytes : INT (<= 512000)","   sha256 : CHAR(64)","   uploaded_at : TIMESTAMPTZ") $false
-
-Draw-BoxBW $g 1095 510 355 215 "Локальный кэш SQLite (Клиент)" "Read-only Pull-синхронизация (ADR-0001):`n• cached_vehicles (авто текущего клиента)`n• cached_service_catalog (тарифы BYN)`n• cached_order_history (завершённые заказы)`n`nИндекс: (vehicle_id, completed_at DESC)`nОчистка БД при выходе (REQ-DIST-001)`nЧтение 100 записей <= 200 мс (REQ-PERF-004)" $colTint1 1.6 "<<Client Offline Cache>>" $true
-
-# Relationships
-Draw-Arrow $g $penBW 295 140 365 140 "1 : N" 0 -16
-Draw-Arrow $g $penBW 160 306 160 340 "1 : N" 26 -8
-$g.DrawLine($penBW, 30, 210, 12, 210)
-$g.DrawLine($penBW, 12, 210, 12, 570)
-Draw-Arrow $g $penBW 12 570 30 570 "" 0 0
-Draw-Arrow $g $penBW 502 306 502 340 "1 : 1" 26 -8
-Draw-Arrow $g $penBW 640 160 710 160 "1 : N" 0 -16
-Draw-Arrow $g $penBW 640 610 710 260 "1 : N`nbox" -16 -10
-Draw-Arrow $g $penBW 865 325 865 365 "1 : N" 26 -8
-Draw-Arrow $g $penBW 865 550 865 516 "1 : N" 26 -8
-Draw-Arrow $g $penBW 1020 155 1095 155 "1 : N" 0 -16
-Draw-Arrow $g $penBW 1270 268 1270 310 "1 : 0..3" 32 -8
-
-$g.DrawString("Примечание: сплошная рамка – базовые таблицы ядра (SRS v0.1); пунктирная рамка [NEW R2] – таблицы, добавленные в Раунде 2 (F15, F16).", (New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Italic)), [System.Drawing.Brushes]::Black, 30, 815)
-$g.DrawRectangle((New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.2)), 0, 0, 1479, 859)
-Save-Canvas $c "er-database.png"
-
-# ============================================================================
-# 3. STATE-ORDER.PNG (DV-006 — STRICTLY B&W)
-# ============================================================================
-$c = New-Canvas 1420 560
-$g = $c.g
-Draw-HeaderBW $g 1420 "DV-006: Диаграмма состояний жизненного цикла заказа (OrderStateMachine)" "Связанные требования: REQ-FUNC-014..019, REQ-FUNC-022, REQ-FUNC-026, REQ-FUNC-031..032"
-
-$g.FillEllipse([System.Drawing.Brushes]::Black, 24, 178, 22, 22)
-
-Draw-BoxBW $g 145 140 175 98 "Scheduled" "Записан на слот`n[Клиент / ACID-слот]" $colWhite 1.8 "1"
-Draw-BoxBW $g 375 140 175 98 "Accepted" "Принят в бокс`n[Мастер бокса]" $colWhite 1.8 "2"
-Draw-BoxBW $g 605 140 175 98 "Diagnostics" "На диагностике`n[Мастер бокса]" $colWhite 1.8 "3"
-Draw-BoxBW $g 835 140 175 98 "InProgress" "В работе`n[Мастер бокса]" $colWhite 1.8 "4"
-Draw-BoxBW $g 1075 140 195 98 "Ready" "Готов к выдаче`n[Push -> Клиент]" $colTint1 1.8 "5"
-
-Draw-BoxBW $g 120 355 220 112 "Cancelled" "Отменён`nСлот освобождён`n(запись в audit_log)" $colTint2 1.8 "Финальное"
-Draw-BoxBW $g 1045 355 275 122 "Completed" "Завершён (История + ТО)`nНеизменяемый снимок (F10)`nОбновление ТО +12 мес / 10т км (F16)" $colTint2 1.8 "Финальное"
-
-Draw-BoxBW $g 575 355 395 130 "Согласование доп. работ + фотоотчёт (F08, F15)" "1) Мастер: запрос + 1..3 фото (JPEG <= 500 КБ) -> Push`n2) Клиент: «Подтвердить» (пересчёт total_byn) или «Отклонить»`n3) Неизменяемая запись в audit_log" $colTint1 1.6 "<<Параллельный подпроцесс>>" $true
-
-Draw-Arrow $g $penBWBold 46 189 145 189 "POST /orders`n(ACID)" 0 -36
-Draw-Arrow $g $penBWBold 320 189 375 189 "приём" 0 -20
-Draw-Arrow $g $penBWBold 550 189 605 189 "осмотр" 0 -20
-Draw-Arrow $g $penBWBold 780 189 835 189 "ремонт" 0 -20
-Draw-Arrow $g $penBWBold 1010 189 1075 189 "готово`n(+Push)" 0 -34
-
-Draw-Arrow $g $penBWBold 232 238 232 355 "отмена [slot_start - now >= 2 ч]`n(REQ-FUNC-015)" 106 -14
-$g.DrawArc($penBW, 172, 92, 120, 60, 180, 180)
-$g.DrawString("перенос [>= 2 ч]", (New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::Black, 182, 75)
-
-Draw-Arrow $g $penBWBold 1172 238 1172 355 "выдача авто и`nзакрытие наряда" 68 -14
-Draw-Arrow $g $penBW 692 238 692 355 "инициация`nдоп. работ" -44 -14 $true
-Draw-Arrow $g $penBW 895 238 895 355 "инициация`nдоп. работ" 44 -14 $true
-
-$g.DrawEllipse($penBWBold, 365, 398, 26, 26)
-$g.FillEllipse([System.Drawing.Brushes]::Black, 370, 403, 16, 16)
-Draw-Arrow $g $penBWBold 340 411 365 411 "" 0 0
-
-$g.DrawEllipse($penBWBold, 1350, 403, 26, 26)
-$g.FillEllipse([System.Drawing.Brushes]::Black, 1355, 408, 16, 16)
-Draw-Arrow $g $penBWBold 1320 416 1350 416 "" 0 0
-
-$g.DrawString("Примечание: каждый перевод статуса мастером проверяется RBAC middleware (только закреплённый бокс) и фиксируется в таблице audit_log с меткой времени UTC.", (New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Italic)), [System.Drawing.Brushes]::Black, 30, 515)
-$g.DrawRectangle((New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.2)), 0, 0, 1419, 559)
-Save-Canvas $c "state-order.png"
-
-# ============================================================================
-# 4. SEQ-BOOKING-EXTRA.PNG (DV-005 — STRICTLY B&W)
-# ============================================================================
-$c = New-Canvas 1440 820
-$g = $c.g
-Draw-HeaderBW $g 1440 "DV-005: Диаграмма последовательности – Конкурентное бронирование и фотоотчёт доп. работ" "Связанные решения: ADR-0004 (ACID-слоты), ADR-0005 (Push), ADR-0006 (Фотоотчёт F15)"
-
-$actors = @(
-    @{ x = 110; name = "Клиент 1`n(Qt Quick)" },
-    @{ x = 310; name = "Клиент 2`n(Конкурент)" },
-    @{ x = 560; name = "Cloud API`n(C++17 / RBAC)" },
-    @{ x = 830; name = "PostgreSQL`n(ACID / gist)" },
-    @{ x = 1080; name = "MediaStorage`n(JPEG <=500KB)" },
-    @{ x = 1310; name = "Мастер СТО`n& FCM Push" }
-)
-
-$dashPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(110, 110, 110), 1.4)
-$dashPen.DashStyle = [System.Drawing.Drawing2D.DashStyle]::Dash
-
-foreach ($a in $actors) {
-    Draw-BoxBW $g ($a.x - 85) 78 170 54 $a.name "" $colTint1 1.6
-    $g.DrawLine($dashPen, $a.x, 132, $a.x, 785)
-}
-
-Draw-RoundRect $g (New-Object System.Drawing.SolidBrush($colTint2)) (New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.2)) 24 150 1392 26 4
-$g.DrawString("Сценарий 1: Конкурентное бронирование одного слота Бокса №2 (ADR-0004, REQ-FUNC-014, REQ-REL-002)", (New-Object System.Drawing.Font("Segoe UI", 9.8, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::Black, 34, 154)
-
-Draw-Arrow $g $penBWBold 110 205 560 205 "1. POST /api/v1/orders (Бокс 2, 12:30, JWT)" 0 -21
-Draw-Arrow $g $penBWGray 310 238 560 238 "2. POST /api/v1/orders (Бокс 2, 12:30 – одновременно)" 0 -21
-Draw-Arrow $g $penBWBold 560 272 830 272 "3. BEGIN; SELECT box FOR UPDATE; INSERT orders" 0 -21
-Draw-Arrow $g $penBWBold 830 304 560 304 "4. COMMIT (order #1042 создан)" 0 -21 $true
-Draw-Arrow $g $penBWBold 560 334 110 334 "5. HTTP 201 Created (Заказ #1042)" 0 -21 $true
-Draw-Arrow $g $penBWGray 560 366 830 366 "6. INSERT orders (Клиент 2) -> SQLSTATE 23P01 (EXCLUDE gist)" 0 -21
-Draw-Arrow $g $penBWGray 830 396 560 396 "7. ROLLBACK (слот занят)" 0 -21 $true
-Draw-Arrow $g $penBWGray 560 426 310 426 "8. HTTP 409 Conflict «Слот занят, обновите расписание»" 0 -21 $true
-
-Draw-RoundRect $g (New-Object System.Drawing.SolidBrush($colTint2)) (New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.2)) 24 452 1392 26 4
-$g.DrawString("Сценарий 2: Запрос дополнительных работ с фотоотчётом мастера и согласование клиентом (F08 + F15, ADR-0006)", (New-Object System.Drawing.Font("Segoe UI", 9.8, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::Black, 34, 456)
-
-Draw-Arrow $g $penBWBold 1310 508 560 508 "9. POST /orders/1042/extra-works + POST /photos (2 фото JPEG <=500KB)" 0 -21
-Draw-Arrow $g $penBWBold 560 540 1080 540 "10. Проверка MIME/размера, сохранение UUID-файлов" 0 -21
-Draw-Arrow $g $penBWBold 560 572 830 572 "11. INSERT additional_work_requests + order_photos + push_queue" 0 -21
-Draw-Arrow $g $penBWGray 560 605 1310 605 "12. PushQueueWorker -> FCM/APNs (Push: «Запрос + фото по #1042»)" 0 -21 $true
-Draw-Arrow $g $penBWBold 110 642 560 642 "13. GET /extra-works/{reqId}/photos/{photoId} (Bearer JWT)" 0 -21
-Draw-Arrow $g $penBWBold 560 672 1080 672 "14. Проверка RBAC (owner) -> чтение JPEG" 0 -21
-Draw-Arrow $g $penBWBold 560 704 110 704 "15. HTTP 200 image/jpeg (просмотр галереи у клиента)" 0 -21 $true
-Draw-Arrow $g $penBWBold 110 738 560 738 "16. POST /extra-works/{reqId}/decision {decision: 'approved'}" 0 -21
-Draw-Arrow $g $penBWBold 560 768 830 768 "17. TX: UPDATE total_byn (+45 BYN) + INSERT audit_log -> 200 OK" 0 -21
-
-$g.DrawRectangle((New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.2)), 0, 0, 1439, 819)
-Save-Canvas $c "seq-booking-extra.png"
-
-# ============================================================================
-# 5. DEPLOYMENT.PNG (DV-009 — STRICTLY B&W)
-# ============================================================================
-$c = New-Canvas 1420 660
-$g = $c.g
-Draw-HeaderBW $g 1420 "DV-009: Диаграмма развёртывания AutoService (Docker Compose + Клиент Qt Quick)" "Связанные требования: REQ-INST-001, REQ-AVAIL-001..002, REQ-SEC-002, REQ-COST-001, ADR-0006"
-
-Draw-RoundRect $g (New-Object System.Drawing.SolidBrush($colTint1)) (New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 2)) 24 85 330 520 8
-$g.DrawString("<<device>> Клиентские устройства", (New-Object System.Drawing.Font("Segoe UI", 10.5, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::Black, 38, 96)
-Draw-BoxBW $g 44 135 290 120 "Смартфон Клиента СТО" "Android / iOS (Qt Quick 6)`nЛокальный SQLite read-only кэш`nSecureTokenStore (JWT)" $colWhite 1.5 "<<mobile>>"
-Draw-BoxBW $g 44 285 290 120 "Планшет / Смартфон Мастера" "Android / iOS (Qt Quick 6)`nКамера/галерея (фотоотчёт F15)`nУправление заказами бокса" $colWhite 1.5 "<<mobile>>"
-Draw-BoxBW $g 44 435 290 120 "ПК Администратора СТО" "Windows / Linux (Qt Quick 6)`nНастройка тарифов и боксов`nИндикатор загрузки СТО" $colWhite 1.5 "<<desktop>>"
-
-Draw-RoundRect $g (New-Object System.Drawing.SolidBrush($colTint1)) (New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 2)) 440 85 640 520 8
-$g.DrawString("<<host>> Сервер СТО / VPS (Linux + Docker Compose)", (New-Object System.Drawing.Font("Segoe UI", 10.5, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::Black, 456, 96)
-
-Draw-BoxBW $g 465 135 190 130 "nginx (Reverse Proxy)" "Порт 443 (TLS 1.2/1.3)`nЛимит тела 2 МБ (фото)`nHTTP -> HTTPS redirect" $colWhite 1.6 "<<container>>"
-Draw-BoxBW $g 705 135 350 130 "autoservice-api (Cloud API C++17)" "Порт 8080 (внутренняя сеть Docker)`nПул БД 4..32 | /health | JSON-логи`nPushQueueWorker & ReminderScheduler" $colWhite 1.6 "<<container>>"
-
-Draw-BoxBW $g 465 320 275 130 "postgres (PostgreSQL 16)" "Порт 5432 (internal only)`nРасширение btree_gist`nVolume: pg_data (ACID)" $colTint2 1.6 "<<container + volume>>"
-Draw-BoxBW $g 780 320 275 130 "Media Volume (IMediaStorage)" "/var/lib/autoservice/media`nФотоотчёты JPEG <= 500 КБ`nКвота 5 ГБ (~10 000 фото)" $colTint2 1.6 "<<docker volume>>"
-
-Draw-BoxBW $g 465 485 590 95 "backup-cron (Резервное копирование)" "Ежедневный pg_dump + rsync медиа-тома в резервное хранилище`nЦелевое время восстановления RTO <= 30 минут (REQ-AVAIL-002) | Доступность >= 99.5%" $colWhite 1.5 "<<container / cron>>"
-
-$extPen = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.8)
-$extPen.DashStyle = [System.Drawing.Drawing2D.DashStyle]::Dash
-Draw-RoundRect $g (New-Object System.Drawing.SolidBrush($colTint1)) $extPen 1150 85 245 365 8
-$g.DrawString("<<external>> Внешние API", (New-Object System.Drawing.Font("Segoe UI", 10.5, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::Black, 1166, 96)
-Draw-BoxBW $g 1170 140 205 120 "NHTSA VIN API" "HTTPS / REST`nТаймаут 3 с, 2 retry`nБесплатный доступ" $colWhite 1.5 ""
-Draw-BoxBW $g 1170 295 205 120 "FCM / APNs" "Push-уведомления`nГотовность, доп. работы,`nнапоминания ТО" $colWhite 1.5 ""
-
-Draw-Arrow $g $penBWBold 354 270 465 200 "HTTPS`nTLS 1.3" 0 -22
-Draw-Arrow $g $penBW 655 200 705 200 "HTTP" 0 -16
-Draw-Arrow $g $penBW 790 265 650 320 "libpq:5432" -34 -14
-Draw-Arrow $g $penBW 920 265 920 320 "FS I/O" 28 -8
-Draw-Arrow $g $penBW 600 485 600 450 "pg_dump" 34 -8 $true
-Draw-Arrow $g $penBW 915 485 915 450 "rsync" 26 -8 $true
-Draw-Arrow $g $penBW 1055 180 1170 195 "HTTPS" 0 -16
-Draw-Arrow $g $penBW 1055 230 1170 345 "HTTPS" 8 -14
-
-$g.DrawRectangle((New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.2)), 0, 0, 1419, 659)
-Save-Canvas $c "deployment.png"
-
-# ============================================================================
-# 6. PLANS-COMPARISON.PNG (COLOR CHART — ALLOWED TO BE COLOR!)
-# ============================================================================
-$c = New-Canvas 1480 860
-$g = $c.g
-Draw-HeaderBW $g 1480 "Сравнение планов реализации AutoService по итерациям (v1 -> v2 -> v2.5 -> v3)" 'Длина итерации: 2 недели | Дедлайн: 5 итераций (29.01.2027) | Ставки: Senior $35/ч, Junior $12/ч'
-
+$yOff = -54
 $plans = @(
     @{
         title = "План v1 (Исходный, 1 Senior)"
@@ -448,15 +682,15 @@ $plans = @(
 
 $leftCol = 320
 $colW = 186
-$startY = 104
+$startY = 104 + $yOff
 $iterDates = @("Итер. 1 (23.11-04.12)", "Итер. 2 (07.12-18.12)", "Итер. 3 (21.12-01.01)", "Итер. 4 (04.01-15.01)", "Итер. 5 (18.01-29.01)", "Итер. 6 (01.02-12.02)")
 for ($i = 0; $i -lt 6; $i++) {
     $x = $leftCol + $i * $colW
     $bg = if ($i -eq 5) { [System.Drawing.Color]::FromArgb(254, 226, 226) } else { [System.Drawing.Color]::FromArgb(241, 245, 249) }
-    $g.FillRectangle((New-Object System.Drawing.SolidBrush($bg)), $x, 70, $colW - 4, 28)
-    $g.DrawRectangle((New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(148, 163, 184), 1)), $x, 70, $colW - 4, 28)
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush($bg)), $x, (70 + $yOff), $colW - 4, 28)
+    $g.DrawRectangle((New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(148, 163, 184), 1)), $x, (70 + $yOff), $colW - 4, 28)
     $sf = New-Object System.Drawing.StringFormat; $sf.Alignment = [System.Drawing.StringAlignment]::Center; $sf.LineAlignment = [System.Drawing.StringAlignment]::Center
-    $g.DrawString($iterDates[$i], (New-Object System.Drawing.Font("Segoe UI", 8.8, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::Black, ([System.Drawing.RectangleF]::new($x, 70, ($colW - 4), 28)), $sf)
+    $g.DrawString($iterDates[$i], (New-Object System.Drawing.Font("Segoe UI", 8.8, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::Black, ([System.Drawing.RectangleF]::new($x, (70 + $yOff), ($colW - 4), 28)), $sf)
     $sf.Dispose()
 }
 
@@ -478,13 +712,13 @@ for ($p = 0; $p -lt $plans.Count; $p++) {
             $bFill = if ($i -eq 5) { [System.Drawing.Color]::FromArgb(254, 202, 202) } elseif ($p -eq 3) { [System.Drawing.Color]::FromArgb(187, 247, 208) } else { [System.Drawing.Color]::FromArgb(219, 234, 254) }
             $bPen = if ($i -eq 5) { [System.Drawing.Color]::FromArgb(220, 38, 38) } elseif ($p -eq 3) { [System.Drawing.Color]::FromArgb(22, 163, 74) } else { [System.Drawing.Color]::FromArgb(59, 130, 246) }
             $bh = if ($p -eq 3) { 40 } else { 54 }
-            Draw-RoundRect $g (New-Object System.Drawing.SolidBrush($bFill)) (New-Object System.Drawing.Pen($bPen, 1.3)) ($x + 2) ($y + 10) ($colW - 10) $bh 5
+            Draw-ChartRoundRect $g (New-Object System.Drawing.SolidBrush($bFill)) (New-Object System.Drawing.Pen($bPen, 1.3)) ($x + 2) ($y + 10) ($colW - 10) $bh 5
             $sf = New-Object System.Drawing.StringFormat; $sf.Alignment = [System.Drawing.StringAlignment]::Center; $sf.LineAlignment = [System.Drawing.StringAlignment]::Center
             $g.DrawString($it.sr, (New-Object System.Drawing.Font("Segoe UI", 8.2, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::Black, ([System.Drawing.RectangleF]::new(($x + 4), ($y + 10), ($colW - 14), $bh)), $sf)
             if ($p -eq 3 -and $it.jr -ne "") {
                 $jFill = if ($i -eq 0) { [System.Drawing.Color]::FromArgb(241, 245, 249) } else { [System.Drawing.Color]::FromArgb(254, 243, 199) }
                 $jPen = if ($i -eq 0) { [System.Drawing.Color]::FromArgb(148, 163, 184) } else { [System.Drawing.Color]::FromArgb(217, 119, 6) }
-                Draw-RoundRect $g (New-Object System.Drawing.SolidBrush($jFill)) (New-Object System.Drawing.Pen($jPen, 1.3)) ($x + 2) ($y + 54) ($colW - 10) 38 5
+                Draw-ChartRoundRect $g (New-Object System.Drawing.SolidBrush($jFill)) (New-Object System.Drawing.Pen($jPen, 1.3)) ($x + 2) ($y + 54) ($colW - 10) 38 5
                 $g.DrawString($it.jr, (New-Object System.Drawing.Font("Segoe UI", 8.0, [System.Drawing.FontStyle]::Regular)), [System.Drawing.Brushes]::Black, ([System.Drawing.RectangleF]::new(($x + 4), ($y + 54), ($colW - 14), 38)), $sf)
             }
             $sf.Dispose()
@@ -496,11 +730,11 @@ for ($p = 0; $p -lt $plans.Count; $p++) {
 $dlX = $leftCol + 5 * $colW - 4
 $dlPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(220, 38, 38), 2.8)
 $dlPen.DashStyle = [System.Drawing.Drawing2D.DashStyle]::Dash
-$g.DrawLine($dlPen, $dlX, 66, $dlX, $y + 4)
+$g.DrawLine($dlPen, $dlX, (66 + $yOff), $dlX, $y + 4)
 $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(220, 38, 38))), $dlX - 74, $y + 4, 148, 22)
 $g.DrawString("ДЕДЛАЙН: 29.01.2027", (New-Object System.Drawing.Font("Segoe UI", 8.5, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, $dlX - 66, $y + 7)
 
-$chartY = 530
+$chartY = 530 + $yOff
 $g.DrawString("Сравнение итоговой стоимости ($) и трудозатрат по версиям плана", (New-Object System.Drawing.Font("Segoe UI", 11.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(15, 23, 42))), 24, $chartY)
 
 $bars = @(
@@ -531,6 +765,8 @@ $ceilPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(15, 23
 $ceilPen.DashStyle = [System.Drawing.Drawing2D.DashStyle]::Dot
 $g.DrawLine($ceilPen, $ceilX, $chartY + 32, $ceilX, $by + 6)
 $g.DrawString('Лимит бюджета Заказчика: $11,800', (New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(15, 23, 42))), $ceilX - 105, $by + 10)
-Save-Canvas $c "plans-comparison.png"
 
-Write-Host "All B&W no-fill UML/ER diagrams and color comparison chart regenerated!"
+$g.Dispose()
+Save-TightPng $chBmp (Join-Path $outDir "plans-comparison.png") 22
+$chBmp.Dispose()
+Write-Host "Generated headerless comparison chart: plans-comparison.png"
