@@ -1,7 +1,7 @@
 <?xml version="1.0" ?>
 <mxfile host="Electron" agent="draw.io" version="24.0.0">
   <diagram name="ДР" id="deploy-autoservice-1">
-    <mxGraphModel dx="2320" dy="1280" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2320" pageHeight="1280" background="none" math="0" shadow="0">
+    <mxGraphModel dx="2360" dy="1280" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2360" pageHeight="1280" background="none" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
@@ -30,40 +30,40 @@
           <mxGeometry x="250" y="6" width="13" height="17" as="geometry"/>
         </mxCell>
         <mxCell id="nd_server" value="&lt;span style=&quot;font-size:14px&quot;&gt;«device»&lt;/span&gt;&lt;br&gt;&lt;b style=&quot;font-size:16px&quot;&gt;Сервер СТО&lt;/b&gt;" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0;darkOpacity2=0;size=18;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;verticalAlign=top;align=center;spacingTop=6;spacingLeft=18;connectable=1;" vertex="1" parent="1">
-          <mxGeometry x="660" y="40" width="1100" height="800" as="geometry"/>
+          <mxGeometry x="660" y="40" width="1140" height="800" as="geometry"/>
         </mxCell>
         <mxCell id="nd_docker" value="&lt;span style=&quot;font-size:12px&quot;&gt;«executionEnvironment»&lt;/span&gt;&lt;br&gt;&lt;b style=&quot;font-size:14px&quot;&gt;Docker Engine&lt;/b&gt;" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0;darkOpacity2=0;size=14;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;verticalAlign=top;align=center;spacingTop=6;spacingLeft=14;connectable=1;" vertex="1" parent="1">
-          <mxGeometry x="700" y="125" width="1025" height="680" as="geometry"/>
+          <mxGeometry x="700" y="125" width="1065" height="680" as="geometry"/>
         </mxCell>
         <mxCell id="cnt_nginx" value="&lt;span style=&quot;font-size:12px&quot;&gt;«container»&lt;/span&gt;&lt;br&gt;&lt;b style=&quot;font-size:14px&quot;&gt;nginx (TLS 1.3)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.6;align=center;verticalAlign=top;spacingTop=6;connectable=1;" vertex="1" parent="1">
           <mxGeometry x="735" y="215" width="215" height="110" as="geometry"/>
         </mxCell>
         <mxCell id="cnt_api" value="&lt;span style=&quot;font-size:13px&quot;&gt;«container»&lt;/span&gt;&lt;br&gt;&lt;b style=&quot;font-size:15px&quot;&gt;autoservice-api&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.6;align=center;verticalAlign=top;spacingTop=6;connectable=1;" vertex="1" parent="1">
-          <mxGeometry x="1085" y="195" width="375" height="440" as="geometry"/>
+          <mxGeometry x="1085" y="195" width="375" height="450" as="geometry"/>
         </mxCell>
         <mxCell id="art_srv_exe" value="&lt;span style=&quot;font-size:13px&quot;&gt;«artifact»&lt;/span&gt;&lt;br&gt;&lt;b style=&quot;font-size:14px&quot;&gt;AutoService.exe&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacingRight=20;connectable=1;" vertex="1" parent="1">
-          <mxGeometry x="1115" y="260" width="315" height="70" as="geometry"/>
+          <mxGeometry x="1115" y="258" width="315" height="68" as="geometry"/>
         </mxCell>
         <mxCell id="art_4" value="" style="shape=note;size=5;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.1;connectable=0;" vertex="1" parent="art_srv_exe">
           <mxGeometry x="295" y="6" width="13" height="17" as="geometry"/>
         </mxCell>
-        <mxCell id="fld_lib" value="&lt;span style=&quot;font-size:13px&quot;&gt;«folder»&lt;/span&gt; &lt;b style=&quot;font-size:14px&quot;&gt;lib&lt;/b&gt;" style="shape=folder;fontStyle=2;tabWidth=120;tabHeight=22;tabPosition=left;html=1;boundedLbl=1;whiteSpace=wrap;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.6;verticalAlign=top;align=left;spacingLeft=10;spacingTop=25;connectable=0;" vertex="1" parent="1">
-          <mxGeometry x="1115" y="348" width="315" height="185" as="geometry"/>
+        <mxCell id="fld_lib" value="&lt;span style=&quot;font-size:13px&quot;&gt;«folder»&lt;/span&gt; &lt;b style=&quot;font-size:14px&quot;&gt;lib&lt;/b&gt;" style="shape=folder;fontStyle=2;tabWidth=90;tabHeight=20;tabPosition=left;html=1;boundedLbl=1;whiteSpace=wrap;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.6;verticalAlign=top;align=center;spacingTop=4;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="1115" y="342" width="315" height="196" as="geometry"/>
         </mxCell>
         <mxCell id="art_core_lib" value="&lt;span style=&quot;font-size:12px&quot;&gt;«library»&lt;/span&gt;&lt;br&gt;&lt;b style=&quot;font-size:13px&quot;&gt;libAutoServiceCore.a&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacingRight=20;connectable=1;" vertex="1" parent="1">
-          <mxGeometry x="1135" y="402" width="275" height="52" as="geometry"/>
+          <mxGeometry x="1135" y="402" width="275" height="54" as="geometry"/>
         </mxCell>
         <mxCell id="art_5" value="" style="shape=note;size=5;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.1;connectable=0;" vertex="1" parent="art_core_lib">
           <mxGeometry x="255" y="6" width="13" height="17" as="geometry"/>
         </mxCell>
         <mxCell id="art_srv_lib" value="&lt;span style=&quot;font-size:12px&quot;&gt;«library»&lt;/span&gt;&lt;br&gt;&lt;b style=&quot;font-size:13px&quot;&gt;libAutoServiceServer.a&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacingRight=20;connectable=1;" vertex="1" parent="1">
-          <mxGeometry x="1135" y="466" width="275" height="52" as="geometry"/>
+          <mxGeometry x="1135" y="468" width="275" height="54" as="geometry"/>
         </mxCell>
         <mxCell id="art_6" value="" style="shape=note;size=5;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.1;connectable=0;" vertex="1" parent="art_srv_lib">
           <mxGeometry x="255" y="6" width="13" height="17" as="geometry"/>
         </mxCell>
         <mxCell id="art_app_yml" value="&lt;span style=&quot;font-size:12px&quot;&gt;«file»&lt;/span&gt;&lt;br&gt;&lt;b style=&quot;font-size:13px&quot;&gt;application.yml&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;spacingRight=20;connectable=1;" vertex="1" parent="1">
-          <mxGeometry x="1115" y="550" width="315" height="64" as="geometry"/>
+          <mxGeometry x="1115" y="556" width="315" height="64" as="geometry"/>
         </mxCell>
         <mxCell id="art_7" value="" style="shape=note;size=5;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.1;connectable=0;" vertex="1" parent="art_app_yml">
           <mxGeometry x="295" y="6" width="13" height="17" as="geometry"/>
@@ -78,16 +78,16 @@
           <mxGeometry x="165" y="6" width="13" height="17" as="geometry"/>
         </mxCell>
         <mxCell id="cnt_media" value="&lt;span style=&quot;font-size:11px&quot;&gt;«container»&lt;/span&gt;&lt;br&gt;&lt;b style=&quot;font-size:13px&quot;&gt;media_volume&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.6;align=center;verticalAlign=top;spacingTop=6;connectable=1;" vertex="1" parent="1">
-          <mxGeometry x="1545" y="420" width="150" height="110" as="geometry"/>
+          <mxGeometry x="1585" y="420" width="150" height="110" as="geometry"/>
         </mxCell>
         <mxCell id="cnt_backup" value="&lt;span style=&quot;font-size:12px&quot;&gt;«container»&lt;/span&gt;&lt;br&gt;&lt;b style=&quot;font-size:14px&quot;&gt;backup-cron&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.6;align=center;verticalAlign=top;spacingTop=6;connectable=1;" vertex="1" parent="1">
           <mxGeometry x="735" y="675" width="225" height="95" as="geometry"/>
         </mxCell>
         <mxCell id="nd_nhtsa" value="&lt;span style=&quot;font-size:13px&quot;&gt;«external»&lt;/span&gt;&lt;br&gt;&lt;b style=&quot;font-size:15px&quot;&gt;NHTSA VIN API&lt;/b&gt;" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0;darkOpacity2=0;size=14;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;verticalAlign=top;align=center;spacingTop=6;spacingLeft=14;connectable=1;" vertex="1" parent="1">
-          <mxGeometry x="1960" y="195" width="270" height="125" as="geometry"/>
+          <mxGeometry x="2000" y="195" width="270" height="125" as="geometry"/>
         </mxCell>
         <mxCell id="nd_fcm" value="&lt;span style=&quot;font-size:13px&quot;&gt;«external»&lt;/span&gt;&lt;br&gt;&lt;b style=&quot;font-size:15px&quot;&gt;FCM / APNs&lt;/b&gt;" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0;darkOpacity2=0;size=14;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;verticalAlign=top;align=center;spacingTop=6;spacingLeft=14;connectable=1;" vertex="1" parent="1">
-          <mxGeometry x="1960" y="415" width="270" height="125" as="geometry"/>
+          <mxGeometry x="2000" y="415" width="270" height="125" as="geometry"/>
         </mxCell>
         <mxCell id="edge_9" value="" style="endArrow=none;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.6;exitX=1;exitY=0.3;entryX=0;entryY=0.5;" edge="1" parent="1" source="nd_qt" target="cnt_nginx">
           <mxGeometry relative="1" as="geometry"/>
@@ -117,7 +117,7 @@
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="edge_12_lbl" value="«FS»" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="edge_12">
-          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+          <mxGeometry x="0.45" y="0" relative="1" as="geometry">
             <mxPoint x="0" y="-16" as="offset"/>
           </mxGeometry>
         </mxCell>
@@ -132,7 +132,7 @@
         <mxCell id="edge_14" value="" style="endArrow=none;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.6;exitX=1;exitY=0.5;entryX=0.5;entryY=1;" edge="1" parent="1" source="cnt_backup" target="cnt_media">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1620" y="722"/>
+              <mxPoint x="1660" y="722"/>
             </Array>
           </mxGeometry>
         </mxCell>
@@ -152,8 +152,8 @@
         <mxCell id="edge_16" value="" style="endArrow=none;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.6;exitX=1;exitY=0.31;entryX=0;entryY=0.5;" edge="1" parent="1" source="cnt_api" target="nd_fcm">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1810" y="331"/>
-              <mxPoint x="1810" y="477"/>
+              <mxPoint x="1850" y="334"/>
+              <mxPoint x="1850" y="477"/>
             </Array>
           </mxGeometry>
         </mxCell>
@@ -216,7 +216,7 @@
         <mxCell id="edge_27" value="" style="endArrow=open;endFill=0;endSize=12;dashed=1;dashPattern=10 7;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.6;exitX=0;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="art_core_lib" target="cmp_core">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1062" y="428"/>
+              <mxPoint x="1062" y="429"/>
               <mxPoint x="1062" y="895"/>
               <mxPoint x="700" y="895"/>
             </Array>
@@ -230,8 +230,8 @@
         <mxCell id="edge_28" value="" style="endArrow=open;endFill=0;endSize=12;dashed=1;dashPattern=10 7;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.6;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="art_srv_exe" target="cmp_server">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1495" y="295"/>
-              <mxPoint x="1495" y="900"/>
+              <mxPoint x="1478" y="292"/>
+              <mxPoint x="1478" y="900"/>
               <mxPoint x="1180" y="900"/>
             </Array>
           </mxGeometry>
