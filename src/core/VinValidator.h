@@ -5,10 +5,11 @@
 namespace autoservice::core {
 
 /// Validates 17-character Vehicle Identification Numbers (ISO 3779).
-class VinValidator {
+class VinValidator final {
 public:
-    static std::string normalize(const std::string& rawVin);
-    static bool isValid(const std::string& rawVin);
+    VinValidator() = delete;
+    static std::string normalize(std::string vin);
+    static bool isValid(const std::string& vin);
 };
 
 } // namespace autoservice::core

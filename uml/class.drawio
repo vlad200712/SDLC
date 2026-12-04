@@ -1,0 +1,872 @@
+<?xml version="1.0" ?>
+<mxfile host="Electron" agent="draw.io" version="24.0.0">
+  <diagram name="ДК" id="class-autoservice-1">
+    <mxGraphModel dx="3200" dy="2050" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3200" pageHeight="2050" background="none" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="cls_entity" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="940" y="40" width="320" height="129" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_entity_hdr" value="&lt;b&gt;&lt;i&gt;Entity&lt;/i&gt;&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;{abstract}&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_entity">
+          <mxGeometry x="0" y="0" width="320" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_entity_attr" value="# id_ : string" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_entity">
+          <mxGeometry x="0" y="48" width="320" height="31" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_entity_ops" value="+ id() : const string&amp;amp;&lt;br&gt;&lt;i&gt;+ entityType() : string {abstract}&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_entity">
+          <mxGeometry x="0" y="79" width="320" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_user" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="540" y="260" width="300" height="267" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_user_hdr" value="&lt;b&gt;User&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_user">
+          <mxGeometry x="0" y="0" width="300" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_user_attr" value="- role_ : UserRole&lt;br&gt;- fullName_ : string&lt;br&gt;- phone_ : string&lt;br&gt;- email_ : string&lt;br&gt;- assignedBoxId_ : int&lt;br&gt;- isActive_ : bool" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_user">
+          <mxGeometry x="0" y="34" width="300" height="126" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_user_ops" value="+ «create» User(id : string, role : UserRole)&lt;br&gt;+ entityType() : string&lt;br&gt;+ role() : UserRole&lt;br&gt;+ isActive() : bool" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_user">
+          <mxGeometry x="0" y="160" width="300" height="107" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_vehicle" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="920" y="260" width="330" height="286" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_vehicle_hdr" value="&lt;b&gt;Vehicle&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_vehicle">
+          <mxGeometry x="0" y="0" width="330" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_vehicle_attr" value="- ownerId_ : string&lt;br&gt;- vin_ : string&lt;br&gt;- brand_ : string&lt;br&gt;- model_ : string&lt;br&gt;- year_ : int&lt;br&gt;- mileageKm_ : int&lt;br&gt;- bodyType_ : BodyType" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_vehicle">
+          <mxGeometry x="0" y="34" width="330" height="145" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_vehicle_ops" value="+ «create» Vehicle(id : string, vin : string)&lt;br&gt;+ entityType() : string&lt;br&gt;+ bodyType() : BodyType&lt;br&gt;+ mileageKm() : int" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_vehicle">
+          <mxGeometry x="0" y="179" width="330" height="107" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_order" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="1340" y="260" width="360" height="286" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_order_hdr" value="&lt;b&gt;Order&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_order">
+          <mxGeometry x="0" y="0" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_order_attr" value="- vehicleId_ : string&lt;br&gt;- boxId_ : int&lt;br&gt;- slotStartIso_ : string&lt;br&gt;- slotEndIso_ : string&lt;br&gt;- status_ : OrderStatus&lt;br&gt;- mileageAtVisit_ : int&lt;br&gt;- totalByn_ : double" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_order">
+          <mxGeometry x="0" y="34" width="360" height="145" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_order_ops" value="+ «create» Order(id : string, vehicleId : string)&lt;br&gt;+ entityType() : string&lt;br&gt;+ /activeServicesCount() : int&lt;br&gt;+ /isCancellable(hours : int) : bool" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_order">
+          <mxGeometry x="0" y="179" width="360" height="107" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_service_item" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="1800" y="260" width="290" height="182" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_service_item_hdr" value="&lt;b&gt;ServiceItem&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_service_item">
+          <mxGeometry x="0" y="0" width="290" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_service_item_attr" value="+ id : int&lt;br&gt;+ code : string&lt;br&gt;+ name : string&lt;br&gt;+ basePriceByn : double&lt;br&gt;+ baseDurationMin : int&lt;br&gt;+ useBodyCoeff : bool" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_service_item">
+          <mxGeometry x="0" y="34" width="290" height="126" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_service_item_ops" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_service_item">
+          <mxGeometry x="0" y="160" width="290" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_extra_req" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="1350" y="630" width="340" height="163" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_extra_req_hdr" value="&lt;b&gt;AdditionalWorkRequest&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_extra_req">
+          <mxGeometry x="0" y="0" width="340" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_extra_req_attr" value="+ id : string&lt;br&gt;+ orderId : int64_t&lt;br&gt;+ title : string&lt;br&gt;+ priceByn : double&lt;br&gt;+ decision : ExtraWorkDecision" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_extra_req">
+          <mxGeometry x="0" y="34" width="340" height="107" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_extra_req_ops" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_extra_req">
+          <mxGeometry x="0" y="141" width="340" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_photo" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="1800" y="630" width="290" height="163" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_photo_hdr" value="&lt;b&gt;OrderPhoto&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_photo">
+          <mxGeometry x="0" y="0" width="290" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_photo_attr" value="+ id : string&lt;br&gt;+ storageKey : string&lt;br&gt;+ mimeType : string&lt;br&gt;+ sizeBytes : size_t&lt;br&gt;+ sha256 : string" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_photo">
+          <mxGeometry x="0" y="34" width="290" height="107" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_photo_ops" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_photo">
+          <mxGeometry x="0" y="141" width="290" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_reminder" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="930" y="630" width="310" height="201" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_reminder_hdr" value="&lt;b&gt;MaintenanceReminder&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_reminder">
+          <mxGeometry x="0" y="0" width="310" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_reminder_attr" value="+ id : string&lt;br&gt;+ vehicleId : string&lt;br&gt;+ intervalKm : int&lt;br&gt;+ intervalMonths : int&lt;br&gt;+ nextDueDateIso : string&lt;br&gt;+ nextDueKm : int&lt;br&gt;+ isEnabled : bool" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_reminder">
+          <mxGeometry x="0" y="34" width="310" height="145" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_reminder_ops" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_reminder">
+          <mxGeometry x="0" y="179" width="310" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_quote" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="540" y="640" width="290" height="144" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_quote_hdr" value="&lt;b&gt;PriceQuote&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_quote">
+          <mxGeometry x="0" y="0" width="290" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_quote_attr" value="+ subtotalByn : double&lt;br&gt;+ discountByn : double&lt;br&gt;+ totalByn : double&lt;br&gt;+ totalDurationMin : int" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_quote">
+          <mxGeometry x="0" y="34" width="290" height="88" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_quote_ops" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_quote">
+          <mxGeometry x="0" y="122" width="290" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_token_pair" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="1800" y="40" width="290" height="125" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_token_pair_hdr" value="&lt;b&gt;TokenPair&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_token_pair">
+          <mxGeometry x="0" y="0" width="290" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_token_pair_attr" value="+ accessToken : string&lt;br&gt;+ refreshToken : string&lt;br&gt;+ expiresInSec : int" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_token_pair">
+          <mxGeometry x="0" y="34" width="290" height="69" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_token_pair_ops" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_token_pair">
+          <mxGeometry x="0" y="103" width="290" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_audit_entry" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="2720" y="1520" width="320" height="163" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_audit_entry_hdr" value="&lt;b&gt;AuditEntry&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_audit_entry">
+          <mxGeometry x="0" y="0" width="320" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_audit_entry_attr" value="+ id : string&lt;br&gt;+ actorId : string&lt;br&gt;+ action : string&lt;br&gt;+ targetId : string&lt;br&gt;+ timestampIso : string" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_audit_entry">
+          <mxGeometry x="0" y="34" width="320" height="107" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_audit_entry_ops" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_audit_entry">
+          <mxGeometry x="0" y="141" width="320" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_vin_val" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="520" width="350" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_vin_val_hdr" value="&lt;b&gt;VinValidator&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;{final}&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_vin_val">
+          <mxGeometry x="0" y="0" width="350" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_vin_val_attr" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_vin_val">
+          <mxGeometry x="0" y="48" width="350" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_vin_val_ops" value="&lt;u&gt;+ isValid(vin : string) : bool&lt;/u&gt;&lt;br&gt;&lt;u&gt;+ normalize(vin : string) : string&lt;/u&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_vin_val">
+          <mxGeometry x="0" y="70" width="350" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_price_calc" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="730" width="430" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_price_calc_hdr" value="&lt;b&gt;PriceCalculator&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;{final}&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_price_calc">
+          <mxGeometry x="0" y="0" width="430" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_price_calc_attr" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_price_calc">
+          <mxGeometry x="0" y="48" width="430" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_price_calc_ops" value="&lt;u&gt;+ calculate(services : vector&amp;lt;ServiceItem&amp;gt;,&lt;/u&gt;&lt;br&gt;&lt;u&gt;    bodyType : BodyType, discount : double) : PriceQuote&lt;/u&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_price_calc">
+          <mxGeometry x="0" y="70" width="430" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_osm" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="950" width="450" height="158" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_osm_hdr" value="&lt;b&gt;OrderStateMachine&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;{final}&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_osm">
+          <mxGeometry x="0" y="0" width="450" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_osm_attr" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_osm">
+          <mxGeometry x="0" y="48" width="450" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_osm_ops" value="&lt;u&gt;+ canTransition(from : OrderStatus, to : OrderStatus, hrs : int) : bool&lt;/u&gt;&lt;br&gt;&lt;u&gt;+ transition(order : Order&amp;amp;, target : OrderStatus, hrs : int) : bool&lt;/u&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_osm">
+          <mxGeometry x="0" y="70" width="450" height="88" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_garage_vm" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="40" width="400" height="172" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_garage_vm_hdr" value="&lt;b&gt;GarageViewModel&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_garage_vm">
+          <mxGeometry x="0" y="0" width="400" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_garage_vm_attr" value="- vehicles_ : vector&amp;lt;Vehicle&amp;gt;&lt;br&gt;- vinAdapter_ : IVinDecoderAdapter*" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_garage_vm">
+          <mxGeometry x="0" y="34" width="400" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_garage_vm_ops" value="+ «create» GarageViewModel(adapter : IVinDecoderAdapter*)&lt;br&gt;+ addVehicle(vehicle : Vehicle) : bool&lt;br&gt;+ vehicles() : const vector&amp;lt;Vehicle&amp;gt;&amp;amp;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_garage_vm">
+          <mxGeometry x="0" y="84" width="400" height="88" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_booking_vm" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="260" width="400" height="134" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_booking_vm_hdr" value="&lt;b&gt;BookingViewModel&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_booking_vm">
+          <mxGeometry x="0" y="0" width="400" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_booking_vm_attr" value="- lastResult_ : TxResult" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_booking_vm">
+          <mxGeometry x="0" y="34" width="400" height="31" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_booking_vm_ops" value="+ «create» BookingViewModel()&lt;br&gt;+ previewQuote(services, bodyType) : PriceQuote&lt;br&gt;+ submitBooking(svc : BookingService&amp;amp;, ...) : TxResult" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_booking_vm">
+          <mxGeometry x="0" y="65" width="400" height="69" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_sqlite_cache" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="1210" width="400" height="172" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_sqlite_cache_hdr" value="&lt;b&gt;SqliteCacheRepository&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_sqlite_cache">
+          <mxGeometry x="0" y="0" width="400" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_sqlite_cache_attr" value="- dbPath_ : string&lt;br&gt;- cachedOrders_ : vector&amp;lt;Order&amp;gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_sqlite_cache">
+          <mxGeometry x="0" y="34" width="400" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_sqlite_cache_ops" value="+ «create» SqliteCacheRepository(dbPath : string)&lt;br&gt;+ cacheOrders(orders : vector&amp;lt;Order&amp;gt;) : void&lt;br&gt;+ getHistory(vehicleId : string) : vector&amp;lt;Order&amp;gt;&lt;br&gt;+ clearOnLogout() : void" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_sqlite_cache">
+          <mxGeometry x="0" y="84" width="400" height="88" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_json_exp" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="1520" width="400" height="106" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_json_exp_hdr" value="&lt;b&gt;JsonServiceBookExporter&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_json_exp">
+          <mxGeometry x="0" y="0" width="400" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_json_exp_attr" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_json_exp">
+          <mxGeometry x="0" y="34" width="400" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_json_exp_ops" value="+ «create» JsonServiceBookExporter()&lt;br&gt;+ exportToJson(vehicle : Vehicle, orders) : string" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_json_exp">
+          <mxGeometry x="0" y="56" width="400" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_auth_svc" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="2200" y="40" width="410" height="191" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_auth_svc_hdr" value="&lt;b&gt;AuthService&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_auth_svc">
+          <mxGeometry x="0" y="0" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_auth_svc_attr" value="- auditLogger_ : IAuditLogger&amp;amp;&lt;br&gt;- failedAttempts_ : map&amp;lt;string, int&amp;gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_auth_svc">
+          <mxGeometry x="0" y="34" width="410" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_auth_svc_ops" value="+ «create» AuthService(logger : IAuditLogger&amp;amp;)&lt;br&gt;+ registerClient(email, phone, pass) : User&lt;br&gt;+ login(email : string, pass : string) : TokenPair&lt;br&gt;+ refresh(refreshToken : string) : TokenPair&lt;br&gt;+ logout(refreshToken : string) : void" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_auth_svc">
+          <mxGeometry x="0" y="84" width="410" height="107" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_rbac" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="2710" y="40" width="380" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_rbac_hdr" value="&lt;b&gt;AuthRbacGuard&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;{final}&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_rbac">
+          <mxGeometry x="0" y="0" width="380" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_rbac_attr" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_rbac">
+          <mxGeometry x="0" y="48" width="380" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_rbac_ops" value="&lt;u&gt;+ authorize(actual : UserRole, required : UserRole) : bool&lt;/u&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_rbac">
+          <mxGeometry x="0" y="70" width="380" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_booking_svc" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="2200" y="320" width="410" height="153" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_booking_svc_hdr" value="&lt;b&gt;BookingService&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_booking_svc">
+          <mxGeometry x="0" y="0" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_booking_svc_attr" value="- repo_ : IOrderRepository&amp;amp;&lt;br&gt;- audit_ : IAuditLogger&amp;amp;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_booking_svc">
+          <mxGeometry x="0" y="34" width="410" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_booking_svc_ops" value="+ «create» BookingService(repo, audit)&lt;br&gt;+ createBooking(actor : User, vehicle : Vehicle,&lt;br&gt;    boxId : int, services, start, end) : TxResult" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_booking_svc">
+          <mxGeometry x="0" y="84" width="410" height="69" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_booking_tx" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="2710" y="320" width="380" height="153" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_booking_tx_hdr" value="&lt;b&gt;BookingTx&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_booking_tx">
+          <mxGeometry x="0" y="0" width="380" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_booking_tx_attr" value="- boxId_ : int&lt;br&gt;- locked_ : bool" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_booking_tx">
+          <mxGeometry x="0" y="34" width="380" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_booking_tx_ops" value="+ «create» BookingTx(boxId : int)&lt;br&gt;+ lockBox() : bool&lt;br&gt;+ insertOrderAndCommit(order, conflict) : TxResult" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_booking_tx">
+          <mxGeometry x="0" y="84" width="380" height="69" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_extra_svc" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="2200" y="620" width="410" height="153" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_extra_svc_hdr" value="&lt;b&gt;ExtraWorkService&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_extra_svc">
+          <mxGeometry x="0" y="0" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_extra_svc_attr" value="- storage_ : IMediaStorage&amp;amp;&lt;br&gt;- pushGateway_ : IPushGateway&amp;amp;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_extra_svc">
+          <mxGeometry x="0" y="34" width="410" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_extra_svc_ops" value="+ «create» ExtraWorkService(storage, push)&lt;br&gt;+ createExtraWork(master, order, title, price, sizes)&lt;br&gt;+ resolveDecision(client, order, req, approve) : bool" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_extra_svc">
+          <mxGeometry x="0" y="84" width="410" height="69" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_photo_task" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="2710" y="620" width="410" height="134" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_photo_task_hdr" value="&lt;b&gt;PhotoUploadTask&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_photo_task">
+          <mxGeometry x="0" y="0" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_photo_task_attr" value="- storage_ : IMediaStorage&amp;amp;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_photo_task">
+          <mxGeometry x="0" y="34" width="410" height="31" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_photo_task_ops" value="+ «create» PhotoUploadTask(storage : IMediaStorage&amp;amp;)&lt;br&gt;+ compressAndSave(reqId : string, bytes : size_t) : OrderPhoto" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_photo_task">
+          <mxGeometry x="0" y="65" width="410" height="69" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_rem_sched" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="2200" y="880" width="410" height="134" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_rem_sched_hdr" value="&lt;b&gt;ReminderScheduler&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_rem_sched">
+          <mxGeometry x="0" y="0" width="410" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_rem_sched_attr" value="- pushGateway_ : IPushGateway&amp;amp;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_rem_sched">
+          <mxGeometry x="0" y="34" width="410" height="31" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_rem_sched_ops" value="+ «create» ReminderScheduler(push : IPushGateway&amp;amp;)&lt;br&gt;+ scheduleNext(order, vehicle) : MaintenanceReminder&lt;br&gt;+ dispatchDueReminders(nowIso : string) : int" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_rem_sched">
+          <mxGeometry x="0" y="65" width="410" height="69" as="geometry"/>
+        </mxCell>
+        <mxCell id="if_order_repo" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="530" y="1240" width="390" height="117" as="geometry"/>
+        </mxCell>
+        <mxCell id="if_order_repo_hdr" value="&lt;span style=&quot;font-size:13px&quot;&gt;«interface»&lt;/span&gt;&lt;br&gt;&lt;b&gt;IOrderRepository&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="if_order_repo">
+          <mxGeometry x="0" y="0" width="390" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="if_order_repo_ops" value="+ lockBox(boxId : int) : bool&lt;br&gt;+ hasSlotConflict(boxId, startIso, endIso) : bool&lt;br&gt;+ saveOrder(order : Order) : int64_t" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="if_order_repo">
+          <mxGeometry x="0" y="48" width="390" height="69" as="geometry"/>
+        </mxCell>
+        <mxCell id="if_media" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="970" y="1240" width="380" height="117" as="geometry"/>
+        </mxCell>
+        <mxCell id="if_media_hdr" value="&lt;span style=&quot;font-size:13px&quot;&gt;«interface»&lt;/span&gt;&lt;br&gt;&lt;b&gt;IMediaStorage&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="if_media">
+          <mxGeometry x="0" y="0" width="380" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="if_media_ops" value="+ saveJpeg(requestId : string, bytes : size_t) : OrderPhoto&lt;br&gt;+ exists(storageKey : string) : bool" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="if_media">
+          <mxGeometry x="0" y="48" width="380" height="69" as="geometry"/>
+        </mxCell>
+        <mxCell id="if_push" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="1400" y="1240" width="370" height="79" as="geometry"/>
+        </mxCell>
+        <mxCell id="if_push_hdr" value="&lt;span style=&quot;font-size:13px&quot;&gt;«interface»&lt;/span&gt;&lt;br&gt;&lt;b&gt;IPushGateway&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="if_push">
+          <mxGeometry x="0" y="0" width="370" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="if_push_ops" value="+ enqueuePush(userId, title, payload) : void" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="if_push">
+          <mxGeometry x="0" y="48" width="370" height="31" as="geometry"/>
+        </mxCell>
+        <mxCell id="if_vin" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="1820" y="1240" width="360" height="79" as="geometry"/>
+        </mxCell>
+        <mxCell id="if_vin_hdr" value="&lt;span style=&quot;font-size:13px&quot;&gt;«interface»&lt;/span&gt;&lt;br&gt;&lt;b&gt;IVinDecoderAdapter&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="if_vin">
+          <mxGeometry x="0" y="0" width="360" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="if_vin_ops" value="+ decodeVin(vin : string) : VinDecodeResult" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="if_vin">
+          <mxGeometry x="0" y="48" width="360" height="31" as="geometry"/>
+        </mxCell>
+        <mxCell id="if_audit" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="2230" y="1240" width="400" height="98" as="geometry"/>
+        </mxCell>
+        <mxCell id="if_audit_hdr" value="&lt;span style=&quot;font-size:13px&quot;&gt;«interface»&lt;/span&gt;&lt;br&gt;&lt;b&gt;IAuditLogger&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="if_audit">
+          <mxGeometry x="0" y="0" width="400" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="if_audit_ops" value="+ append(actorId, action, targetId) : AuditEntry&lt;br&gt;+ entries() : const vector&amp;lt;AuditEntry&amp;gt;&amp;amp;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="if_audit">
+          <mxGeometry x="0" y="48" width="400" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_inmem_repo" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="530" y="1520" width="390" height="172" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_inmem_repo_hdr" value="&lt;b&gt;InMemoryOrderRepository&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_inmem_repo">
+          <mxGeometry x="0" y="0" width="390" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_inmem_repo_attr" value="- orders_ : vector&amp;lt;Order&amp;gt;&lt;br&gt;- lockedBoxes_ : set&amp;lt;int&amp;gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_inmem_repo">
+          <mxGeometry x="0" y="34" width="390" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_inmem_repo_ops" value="+ «create» InMemoryOrderRepository()&lt;br&gt;+ lockBox(boxId : int) : bool&lt;br&gt;+ hasSlotConflict(boxId, startIso, endIso) : bool&lt;br&gt;+ saveOrder(order : Order) : int64_t" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_inmem_repo">
+          <mxGeometry x="0" y="84" width="390" height="88" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_local_media" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="970" y="1520" width="380" height="172" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_local_media_hdr" value="&lt;b&gt;LocalMediaStorage&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_local_media">
+          <mxGeometry x="0" y="0" width="380" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_local_media_attr" value="- rootDir_ : string&lt;br&gt;- keys_ : set&amp;lt;string&amp;gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_local_media">
+          <mxGeometry x="0" y="34" width="380" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_local_media_ops" value="+ «create» LocalMediaStorage(rootDir : string)&lt;br&gt;+ saveJpeg(requestId : string, bytes : size_t) : OrderPhoto&lt;br&gt;+ exists(storageKey : string) : bool" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_local_media">
+          <mxGeometry x="0" y="84" width="380" height="88" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_fcm_push" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="1400" y="1520" width="370" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_fcm_push_hdr" value="&lt;b&gt;FcmPushGateway&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_fcm_push">
+          <mxGeometry x="0" y="0" width="370" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_fcm_push_attr" value="- queue_ : vector&amp;lt;PushMessage&amp;gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_fcm_push">
+          <mxGeometry x="0" y="34" width="370" height="31" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_fcm_push_ops" value="+ «create» FcmPushGateway()&lt;br&gt;+ enqueuePush(userId, title, payload) : void" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_fcm_push">
+          <mxGeometry x="0" y="65" width="370" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_nhtsa" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="1820" y="1520" width="360" height="134" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_nhtsa_hdr" value="&lt;b&gt;NhtsaVinAdapter&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_nhtsa">
+          <mxGeometry x="0" y="0" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_nhtsa_attr" value="- timeoutMs_ : int = 3000&lt;br&gt;- maxRetries_ : int = 2" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_nhtsa">
+          <mxGeometry x="0" y="34" width="360" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_nhtsa_ops" value="+ «create» NhtsaVinAdapter(timeoutMs, retries)&lt;br&gt;+ decodeVin(vin : string) : VinDecodeResult" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_nhtsa">
+          <mxGeometry x="0" y="84" width="360" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_audit_logger" value="" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.8;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="2230" y="1520" width="400" height="134" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_audit_logger_hdr" value="&lt;b&gt;AuditLogger&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=center;verticalAlign=middle;fontSize=15;connectable=0;" vertex="1" parent="cls_audit_logger">
+          <mxGeometry x="0" y="0" width="400" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_audit_logger_attr" value="- entries_ : vector&amp;lt;AuditEntry&amp;gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_audit_logger">
+          <mxGeometry x="0" y="34" width="400" height="31" as="geometry"/>
+        </mxCell>
+        <mxCell id="cls_audit_logger_ops" value="+ «create» AuditLogger()&lt;br&gt;+ append(actorId, action, targetId) : AuditEntry&lt;br&gt;+ entries() : const vector&amp;lt;AuditEntry&amp;gt;&amp;amp;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=GOSTRUS type B;fontStyle=2;fontColor=#000000;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.4;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=5;spacingBottom=5;fontSize=13;connectable=0;" vertex="1" parent="cls_audit_logger">
+          <mxGeometry x="0" y="65" width="400" height="69" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_1" value="" style="endArrow=block;endFill=0;endSize=12;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.25;entryY=1;" edge="1" parent="1" source="cls_user" target="cls_entity">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="690" y="210"/>
+              <mxPoint x="1020" y="210"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_2" value="" style="endArrow=block;endFill=0;endSize=12;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="cls_vehicle" target="cls_entity">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_3" value="" style="endArrow=block;endFill=0;endSize=12;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.75;entryY=1;" edge="1" parent="1" source="cls_order" target="cls_entity">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1520" y="210"/>
+              <mxPoint x="1180" y="210"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_4" value="" style="endArrow=block;endFill=0;endSize=12;dashed=1;dashPattern=8 6;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="cls_inmem_repo" target="if_order_repo">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_5" value="" style="endArrow=block;endFill=0;endSize=12;dashed=1;dashPattern=8 6;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="cls_local_media" target="if_media">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_6" value="" style="endArrow=block;endFill=0;endSize=12;dashed=1;dashPattern=8 6;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="cls_fcm_push" target="if_push">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_7" value="" style="endArrow=block;endFill=0;endSize=12;dashed=1;dashPattern=8 6;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="cls_nhtsa" target="if_vin">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_8" value="" style="endArrow=block;endFill=0;endSize=12;dashed=1;dashPattern=8 6;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="cls_audit_logger" target="if_audit">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_9" value="" style="startArrow=diamondThin;startFill=1;startSize=14;endArrow=open;endFill=0;endSize=10;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.5;exitX=1;exitY=0.35;entryX=0;entryY=0.5;" edge="1" parent="1" source="cls_order" target="cls_service_item">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_9_lbl" value="+ items" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_9">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_9_sm" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_9">
+          <mxGeometry x="-0.78" y="-14" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_9_tm" value="1..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_9">
+          <mxGeometry x="0.78" y="-14" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_10" value="" style="startArrow=diamondThin;startFill=1;startSize=14;endArrow=open;endFill=0;endSize=10;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="cls_extra_req" target="cls_photo">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_10_lbl" value="+ photos" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_10">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_10_sm" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_10">
+          <mxGeometry x="-0.78" y="-14" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_10_tm" value="1..3" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_10">
+          <mxGeometry x="0.78" y="-14" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_11" value="" style="startArrow=diamondThin;startFill=1;startSize=14;endArrow=open;endFill=0;endSize=10;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="cls_audit_logger" target="cls_audit_entry">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_11_lbl" value="- entries_" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_11">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_11_sm" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_11">
+          <mxGeometry x="-0.78" y="-14" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_11_tm" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_11">
+          <mxGeometry x="0.78" y="-14" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_12" value="" style="startArrow=diamondThin;startFill=0;startSize=14;endArrow=open;endFill=0;endSize=10;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.5;exitX=1;exitY=0.45;entryX=0;entryY=0.45;" edge="1" parent="1" source="cls_user" target="cls_vehicle">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_12_lbl" value="+ vehicles" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_12">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_12_sm" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_12">
+          <mxGeometry x="-0.78" y="-14" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_12_tm" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_12">
+          <mxGeometry x="0.78" y="-14" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_13" value="" style="startArrow=diamondThin;startFill=0;startSize=14;endArrow=open;endFill=0;endSize=10;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="cls_order" target="cls_extra_req">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_13_lbl" value="+ extraWorks" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_13">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_13_sm" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_13">
+          <mxGeometry x="-0.78" y="-14" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_13_tm" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_13">
+          <mxGeometry x="0.78" y="-14" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_14" value="" style="endArrow=open;endFill=0;endSize=10;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.4;exitX=1;exitY=0.45;entryX=0;entryY=0.45;" edge="1" parent="1" source="cls_vehicle" target="cls_order">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_14_lbl" value="orders" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_14">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_14_sm" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_14">
+          <mxGeometry x="-0.78" y="-14" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_14_tm" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_14">
+          <mxGeometry x="0.78" y="-14" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_15" value="" style="endArrow=open;endFill=0;endSize=10;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.4;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="cls_vehicle" target="cls_reminder">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_15_lbl" value="reminders" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_15">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_15_sm" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_15">
+          <mxGeometry x="-0.78" y="-14" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_15_tm" value="0..1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_15">
+          <mxGeometry x="0.78" y="-14" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_16" value="" style="endArrow=open;endFill=0;endSize=10;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.4;exitX=0;exitY=0.4;entryX=1;entryY=0.5;" edge="1" parent="1" source="cls_auth_svc" target="cls_token_pair">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_16_lbl" value="issues" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_16">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_16_sm" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_16">
+          <mxGeometry x="-0.78" y="-14" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_16_tm" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_16">
+          <mxGeometry x="0.78" y="-14" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_17" value="" style="endArrow=open;endFill=0;endSize=10;dashed=1;dashPattern=8 6;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="cls_booking_svc" target="cls_booking_tx">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_17_lbl" value="«create»" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_17">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_18" value="" style="endArrow=open;endFill=0;endSize=10;dashed=1;dashPattern=8 6;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="cls_extra_svc" target="cls_photo_task">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_18_lbl" value="«create»" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_18">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_19" value="" style="endArrow=open;endFill=0;endSize=10;dashed=1;dashPattern=8 6;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.4;exitX=0;exitY=0.7;entryX=0;entryY=0.5;" edge="1" parent="1" source="cls_garage_vm" target="cls_vin_val">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="18" y="160"/>
+              <mxPoint x="18" y="575"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_19_lbl" value="«use»" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_19">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="28" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_20" value="" style="endArrow=open;endFill=0;endSize=10;dashed=1;dashPattern=8 6;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.4;exitX=0;exitY=0.8;entryX=0;entryY=0.5;" edge="1" parent="1" source="cls_booking_vm" target="cls_price_calc">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="32" y="390"/>
+              <mxPoint x="32" y="790"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_20_lbl" value="«use»" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_20">
+          <mxGeometry x="0.35" y="0" relative="1" as="geometry">
+            <mxPoint x="28" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_21" value="" style="endArrow=open;endFill=0;endSize=10;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.4;exitX=1;exitY=0.85;entryX=0;entryY=0.5;" edge="1" parent="1" source="cls_booking_vm" target="cls_quote">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="495" y="410"/>
+              <mxPoint x="495" y="725"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_21_lbl" value="previews" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_21">
+          <mxGeometry x="0.1" y="0" relative="1" as="geometry">
+            <mxPoint x="36" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_22" value="" style="endArrow=open;endFill=0;endSize=10;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.4;exitX=0.5;exitY=0;entryX=0.25;entryY=0;" edge="1" parent="1" source="cls_booking_vm" target="cls_booking_svc">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="250" y="14"/>
+              <mxPoint x="2302" y="14"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_22_lbl" value="submits" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_22">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-12" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_23" value="" style="endArrow=open;endFill=0;endSize=10;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.2;" edge="1" parent="1" source="cls_garage_vm" target="cls_vehicle">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="505" y="130"/>
+              <mxPoint x="505" y="315"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_23_lbl" value="- vehicles_" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_23">
+          <mxGeometry x="-0.25" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_23_sm" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_23">
+          <mxGeometry x="-0.78" y="-14" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_23_tm" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_23">
+          <mxGeometry x="0.78" y="-14" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_24" value="" style="endArrow=open;endFill=0;endSize=10;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.4;exitX=1;exitY=0.25;entryX=0;entryY=0.9;" edge="1" parent="1" source="cls_sqlite_cache" target="cls_order">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="510" y="1265"/>
+              <mxPoint x="510" y="1045"/>
+              <mxPoint x="1295" y="1045"/>
+              <mxPoint x="1295" y="515"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_24_lbl" value="caches" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_24">
+          <mxGeometry x="-0.1" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_24_sm" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_24">
+          <mxGeometry x="-0.78" y="-14" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_24_tm" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_24">
+          <mxGeometry x="0.78" y="-14" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_25" value="" style="endArrow=open;endFill=0;endSize=10;dashed=1;dashPattern=8 6;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.95;" edge="1" parent="1" source="cls_json_exp" target="cls_order">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="485" y="1580"/>
+              <mxPoint x="485" y="1070"/>
+              <mxPoint x="1315" y="1070"/>
+              <mxPoint x="1315" y="530"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_25_lbl" value="«use»" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_25">
+          <mxGeometry x="-0.15" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="14" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_26" value="" style="endArrow=open;endFill=0;endSize=10;dashed=1;dashPattern=8 6;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.4;exitX=1;exitY=0.45;entryX=0;entryY=0.5;" edge="1" parent="1" source="cls_auth_svc" target="cls_rbac">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_26_lbl" value="«use»" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_26">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_27" value="" style="endArrow=open;endFill=0;endSize=10;dashed=1;dashPattern=8 6;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.4;exitX=1;exitY=0.15;entryX=0.3;entryY=1;" edge="1" parent="1" source="cls_booking_svc" target="cls_rbac">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2655" y="345"/>
+              <mxPoint x="2655" y="220"/>
+              <mxPoint x="2824" y="220"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_27_lbl" value="«use»" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_27">
+          <mxGeometry x="0.4" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_28" value="" style="endArrow=open;endFill=0;endSize=10;dashed=1;dashPattern=8 6;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.4;exitX=0;exitY=0.85;entryX=1;entryY=0.5;" edge="1" parent="1" source="cls_extra_svc" target="cls_osm">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2120" y="775"/>
+              <mxPoint x="2120" y="1015"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_28_lbl" value="«use»" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_28">
+          <mxGeometry x="0.35" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_29" value="" style="endArrow=open;endFill=0;endSize=10;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.4;exitX=1;exitY=0.85;entryX=0.8;entryY=0;" edge="1" parent="1" source="cls_auth_svc" target="if_audit">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="3155" y="235"/>
+              <mxPoint x="3155" y="1205"/>
+              <mxPoint x="2550" y="1205"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_29_lbl" value="- auditLogger_" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_29">
+          <mxGeometry x="0.88" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_30" value="" style="endArrow=open;endFill=0;endSize=10;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.4;exitX=1;exitY=0.85;entryX=0.5;entryY=0;" edge="1" parent="1" source="cls_booking_svc" target="if_audit">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2665" y="470"/>
+              <mxPoint x="2665" y="1175"/>
+              <mxPoint x="2430" y="1175"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_30_lbl" value="- audit_" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_30">
+          <mxGeometry x="0.72" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_31" value="" style="endArrow=open;endFill=0;endSize=10;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.4;exitX=0;exitY=0.75;entryX=0.5;entryY=0;" edge="1" parent="1" source="cls_booking_svc" target="if_order_repo">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2145" y="455"/>
+              <mxPoint x="2145" y="1125"/>
+              <mxPoint x="725" y="1125"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_31_lbl" value="- repo_" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_31">
+          <mxGeometry x="0.9" y="0" relative="1" as="geometry">
+            <mxPoint x="36" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_32" value="" style="endArrow=open;endFill=0;endSize=10;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.4;exitX=0;exitY=0.35;entryX=0.4;entryY=0;" edge="1" parent="1" source="cls_extra_svc" target="if_media">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2130" y="680"/>
+              <mxPoint x="2130" y="1098"/>
+              <mxPoint x="1122" y="1098"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_32_lbl" value="- storage_" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_32">
+          <mxGeometry x="0.91" y="0" relative="1" as="geometry">
+            <mxPoint x="42" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_33" value="" style="endArrow=open;endFill=0;endSize=10;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.4;exitX=0;exitY=0.6;entryX=0.65;entryY=0;" edge="1" parent="1" source="cls_extra_svc" target="if_push">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2165" y="730"/>
+              <mxPoint x="2165" y="1152"/>
+              <mxPoint x="1640" y="1152"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_33_lbl" value="- pushGateway_" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_33">
+          <mxGeometry x="0.88" y="0" relative="1" as="geometry">
+            <mxPoint x="52" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_34" value="" style="endArrow=open;endFill=0;endSize=10;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.4;exitX=0;exitY=0.5;entryX=0.3;entryY=0;" edge="1" parent="1" source="cls_rem_sched" target="if_push">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2182" y="955"/>
+              <mxPoint x="2182" y="1180"/>
+              <mxPoint x="1511" y="1180"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_34_lbl" value="- pushGateway_" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_34">
+          <mxGeometry x="0.89" y="0" relative="1" as="geometry">
+            <mxPoint x="-55" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_35" value="" style="endArrow=open;endFill=0;endSize=10;dashed=1;dashPattern=8 6;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.4;exitX=0.5;exitY=1;entryX=0.8;entryY=0;" edge="1" parent="1" source="cls_photo_task" target="if_media">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2915" y="1072"/>
+              <mxPoint x="1274" y="1072"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_35_lbl" value="«use»" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_35">
+          <mxGeometry x="0.92" y="0" relative="1" as="geometry">
+            <mxPoint x="28" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_36" value="" style="endArrow=open;endFill=0;endSize=10;dashed=1;dashPattern=8 6;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.4;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="cls_garage_vm" target="if_vin">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="250" y="225"/>
+              <mxPoint x="468" y="225"/>
+              <mxPoint x="468" y="1205"/>
+              <mxPoint x="2000" y="1205"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_36_lbl" value="«use»" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=GOSTRUS type B;fontStyle=2;fontSize=13;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e_36">
+          <mxGeometry x="0.91" y="0" relative="1" as="geometry">
+            <mxPoint x="28" y="0" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

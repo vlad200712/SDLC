@@ -5,8 +5,9 @@
 namespace autoservice::core {
 
 /// Enforces valid order lifecycle transitions from UML State Machine (DV-006).
-class OrderStateMachine {
+class OrderStateMachine final {
 public:
+    OrderStateMachine() = delete;
     static bool canTransition(
         OrderStatus from,
         OrderStatus to,

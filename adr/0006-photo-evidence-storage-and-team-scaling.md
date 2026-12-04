@@ -74,7 +74,8 @@ informed: Команда разработки (Senior + Junior)
 ## Дополнительная информация
 
 * **Связанные требования SRS:** `REQ-FUNC-031` (новое, Раунд 2), `REQ-FUNC-032` (новое, Раунд 2), `REQ-SEC-004`, `REQ-AVAIL-002`, `REQ-COST-001`, `REQ-DEAD-001`.
-* **Связанные элементы SDD:** `DV-002` (MediaStorage), `DV-003` (таблицы `order_photos`, `maintenance_reminders`), `DV-005` (диаграмма последовательности `uml-seq-extra-work.png`), `DV-009` (развёртывание и квоты ресурсов), `DV-010` (`UC-08`, `UC-10`), `DV-011` (параллельные блоки `fork/join`).
+* **Связанные элементы SDD:** `DV-002` (порт `IMediaStorage`, подсистемы `AutoServiceClient`/`AutoServiceServer`), `DV-003` (таблицы `order_photos`, `maintenance_reminders`), `DV-005` (диаграмма последовательности `uml-seq-extra-work.png`), `DV-009` (развёртывание, `media_volume` и квоты ресурсов), `DV-010` (`UC-08`, `UC-10`), `DV-011` (параллельные блоки `fork/join`), `DV-012` (`AdditionalWorkRequest`, `OrderPhoto`, `IMediaStorage`, `LocalMediaStorage`, `ExtraWorkService`, `PhotoUploadTask`, `MaintenanceReminder`, `ReminderScheduler`).
+* **Связанные ADR:** [`ADR-0008`](0008-uml-static-structure-modeling.md) (отражение классов фотоотчёта и ТО в UML 2.5 и C++17).
 * **История согласования:** утверждено Заказчиком в Раунде 2 переговоров (`sdd/negotiations.md`, `sdd/planning.md`).
 
 ### Механизмы построения и связи в динамической модели UML (ЛР5)

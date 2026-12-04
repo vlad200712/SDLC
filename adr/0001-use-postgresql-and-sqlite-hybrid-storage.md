@@ -76,6 +76,7 @@ informed: Команда разработки AutoService
 ## Дополнительная информация
 
 * **Связанные требования SRS:** `REQ-INT-008`, `REQ-INT-009`, `REQ-FUNC-020`, `REQ-FUNC-021`, `REQ-FUNC-022`, `REQ-PERF-004`, `REQ-REL-001`, `REQ-REL-002`, `REQ-DIST-001`, `REQ-COST-001`.
-* **Связанные элементы SDD:** `DV-002` (Композиция), `DV-003` (Информационное представление / ER-модель).
+* **Связанные элементы SDD:** `DV-002` (Композиция, `AutoServiceClient` / `AutoServiceServer`), `DV-003` (Информационное представление / ER-модель), `DV-009` (артефакт `sqlite_cache.db` и контейнер `PostgreSQL 16`), `DV-012` (`IOrderRepository`, `InMemoryOrderRepository`, `SqliteCacheRepository`).
+* **Связанные ADR:** [`ADR-0008`](0008-uml-static-structure-modeling.md) (отражение хранилищ в статических моделях UML и C++17).
 * **История согласования:** упрощение до read-only кэша согласовано с Заказчиком в Раунде 1 переговоров (`sdd/negotiations.md`).
 * **Условие пересмотра:** появление в будущих версиях (v2.0+) требования к оффлайн-работе мастеров СТО в подземных боксах без Wi-Fi.

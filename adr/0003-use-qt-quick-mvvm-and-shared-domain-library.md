@@ -74,7 +74,8 @@ informed: Команда разработки (Senior + Junior)
 ## Дополнительная информация
 
 * **Связанные требования SRS:** `REQ-INT-001`, `REQ-FUNC-006`, `REQ-FUNC-009`–`REQ-FUNC-011`, `REQ-PERF-003`, `REQ-BUILD-001`, `REQ-MAINT-001`, `REQ-REUSE-001`, `REQ-PORT-001`.
-* **Связанные элементы SDD:** `DV-002` (Композиция подсистем), `DV-007` (Алгоритмы `PriceCalculator` и `VinValidator`), `DV-005` (`:BookingViewModel`), `DV-010` (`UC-02`, `UC-04`).
+* **Связанные элементы SDD:** `DV-002` (Композиция подсистем `AutoServiceCore` и `AutoServiceClient`), `DV-007` (Алгоритмы `PriceCalculator` и `VinValidator`), `DV-005` (`:BookingViewModel`), `DV-010` (`UC-02`, `UC-04`), `DV-012` (`Entity`, `VinValidator`, `PriceCalculator`, `OrderStateMachine`, `GarageViewModel`, `BookingViewModel`).
+* **Связанные ADR:** [`ADR-0008`](0008-uml-static-structure-modeling.md) (отражение MVVM и `AutoServiceCore` в UML 2.5 и CMake).
 * **Условие пересмотра:** переписывание серверной части на другой язык программирования (например, Go или Rust), при котором `AutoServiceCore` останется клиентской библиотекой, а контракты будут генерироваться из OpenAPI.
 
 ### Механизмы построения и связи в динамической модели UML (ЛР5)

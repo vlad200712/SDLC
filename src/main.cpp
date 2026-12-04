@@ -2,51 +2,18 @@
 #include "core/OrderStateMachine.h"
 #include "core/PriceCalculator.h"
 #include "core/VinValidator.h"
+#include "client/JsonServiceBookExporter.h"
+#include "client/SqliteCacheRepository.h"
 #include "client/ViewModels.h"
 #include "server/ApplicationServices.h"
 
 #include <iomanip>
 #include <iostream>
-#include <unordered_set>
+#include <vector>
 
 #ifdef _WIN32
 #include <windows.h>
 #endif
-
-namespace {
-
-class InMemoryMediaStorage final : public autoservice::server::IMediaStorage {
-public:
-    autoservice::core::OrderPhoto saveJpeg(const std::string& requestId, std::size_t bytes) override {
-        ++counter_;
-        const std::string key = "media/" + requestId + "/photo_" + std::to_string(counter_) + ".jpg";
-        keys_.insert(key);
-        return {
-            "ph-" + std::to_string(counter_),
-            key,
-            "image/jpeg",
-            bytes,
-            "sha256:demo-" + std::to_string(counter_)
-        };
-    }
-
-    bool exists(const std::string& storageKey) const override {
-        return keys_.count(storageKey) > 0;
-    }
-
-private:
-    int counter_{0};
-    std::unordered_set<std::string> keys_;
-};
-
-class ConsolePushGateway final : public autoservice::server::IPushGateway {
-public:
-    void enqueuePush(const std::string& userId, const std::string& title, const std::string& payload) override {
-        std::cout << "[PushGateway] -> " << userId << ": " << title << " (" << payload << ")\n";
-    }
-};
-
-} // namespace
 
 int main() {
 #ifdef _WIN32
@@ -57,19 +24,40 @@ int main() {
     using namespace autoservice::server;
     using namespace autoservice::client;
 
-    std::cout << "=== AutoService C++17 Skeleton (Lab 5) ===\n";
+    std::cout << "=== AutoService C++17 Full Architecture Demo (Lab 6: F01-F16) ===\n";
 
-    User client{"usr-client-1", UserRole::Client, "Ivanov A.A.", "+375291112233", "client@autoservice.by", 0, true};
-    User master{"usr-master-2", UserRole::Master, "Petrov S.V.", "+375294445566", "master2@autoservice.by", 2, true};
+    // F01: Health Check
+    HealthService healthService;
+    const HealthStatus health = healthService.checkHealth(true);
+    std::cout << "[F01 HealthService] HTTP " << health.httpCode << " status=" << health.status << "\n";
 
+    // F02: Registration, JWT Login, RBAC, AuditLog
+    AuditLogger auditLogger;
+    AuthService authService(&auditLogger);
+    const auto reg = authService.registerClient(
+        "Ivanov A.A.", "+375291112233", "client@autoservice.by", "Passw0rd!", true);
     AuthViewModel authVm;
-    authVm.signIn(client);
+    authVm.signInWithService(authService, "client@autoservice.by", "Passw0rd!", 1000);
+    const User client = authVm.currentUser();
+    const User master("usr-master-2", UserRole::Master, "Petrov S.V.", "+375294445566", "master2@autoservice.by", 2, true);
+    std::cout << "[F02 AuthService] Register HTTP " << reg.httpCode
+              << ", Login HTTP " << authVm.lastHttpCode()
+              << ", AccessToken=" << authVm.tokens().accessToken
+              << ", RBAC(Master)=" << (AuthRbacGuard::authorize(master.role, UserRole::Master) ? "allow" : "deny") << "\n";
 
-    Vehicle car{"veh-1", client.id, "1HGBH41JXMN109186", "Mazda", "CX-5", 2021, 64500, BodyType::Crossover};
+    // F03 / F04: Garage CRUD + NHTSA VIN Auto-Decode
+    NhtsaVinAdapter vinAdapter;
+    VehicleService vehicleService(vinAdapter, &auditLogger);
+    const VinDecodeResult decoded = vehicleService.decodeVin("1hgbh41jxmn109186");
+    Vehicle car = vehicleService.addVehicle(
+        client, decoded.vin, decoded.brand, decoded.model, decoded.year, 64500, decoded.bodyType);
     GarageViewModel garageVm;
-    const bool added = garageVm.addVehicle(car);
-    std::cout << "[VinValidator] VIN=" << car.vin << " valid=" << (added ? "true" : "false") << "\n";
+    garageVm.addVehicle(car);
+    std::cout << "[F03/F04 Vehicle] " << car.entityType() << " id=" << car.id()
+              << " VIN=" << car.vin << " (" << car.brand << " " << car.model
+              << ", " << car.year << ", attempts=" << decoded.attempts << ")\n";
 
+    // F05: Service Catalog & PriceCalculator
     const std::vector<ServiceItem> services = {
         {1, "TO-01", "Плановое ТО", 180.00, 90, false},
         {2, "WASH-01", "Комплексная мойка", 35.00, 30, true},
@@ -79,33 +67,69 @@ int main() {
     BookingViewModel bookingVm;
     const PriceQuote quote = bookingVm.previewQuote(services, car.bodyType);
     std::cout << std::fixed << std::setprecision(2)
-              << "[PriceCalculator] subtotal=" << quote.subtotalByn
+              << "[F05 PriceCalculator] subtotal=" << quote.subtotalByn
               << " BYN, discount=" << quote.discountByn
               << " BYN, total=" << quote.totalByn
               << " BYN, duration=" << quote.totalDurationMin << " min\n";
 
-    BookingService bookingService;
+    // F06: Transactional Booking & Slot Conflict Protection
+    InMemoryOrderRepository orderRepo;
+    FcmPushGateway pushGateway(true);
+    BookingService bookingService(orderRepo, &auditLogger, &pushGateway);
+
     const auto txOk = bookingVm.submitBooking(
-        bookingService, client, car, 2, services, "2026-12-10T10:00:00Z", "2026-12-10T14:30:00Z", false);
+        bookingService, client, car, 2, services, "2026-12-10T10:00:00Z", "2026-12-10T14:30:00Z");
     const auto txConflict = bookingVm.submitBooking(
-        bookingService, client, car, 2, services, "2026-12-10T10:00:00Z", "2026-12-10T14:30:00Z", true);
-    std::cout << "[BookingTx] Client 1 -> HTTP " << txOk.httpCode << " (order #" << txOk.orderId << ")\n";
-    std::cout << "[BookingTx] Client 2 -> HTTP " << txConflict.httpCode << " (" << txConflict.message << ")\n";
+        bookingService, client, car, 2, services, "2026-12-10T11:00:00Z", "2026-12-10T13:00:00Z");
+    std::cout << "[F06 BookingTx] Booking 1 -> HTTP " << txOk.httpCode << " (order #" << txOk.orderId << ")\n";
+    std::cout << "[F06 BookingTx] Overlapping Booking 2 -> HTTP " << txConflict.httpCode
+              << " (" << txConflict.message << ")\n";
 
-    Order order{txOk.orderId, car.id, 2, "2026-12-10T10:00:00Z", "2026-12-10T14:30:00Z", OrderStatus::Scheduled, car.mileageKm, quote.totalByn};
-    OrderStateMachine::transition(order, OrderStatus::Accepted);
-    OrderStateMachine::transition(order, OrderStatus::Diagnostics);
+    // F07 / F08 / F15: Workflow, Extra Work Approval & Fault Photo Evidence
+    Order order = orderRepo.orders().front();
+    StaffViewModel staffVm;
+    staffVm.advanceOrder(order, OrderStatus::Accepted);
+    staffVm.advanceOrder(order, OrderStatus::Diagnostics);
 
-    InMemoryMediaStorage mediaStorage;
-    ConsolePushGateway pushGateway;
-    ExtraWorkService extraWorkService(mediaStorage, pushGateway);
-    auto extraReq = extraWorkService.createExtraWork(master, order, "Замена передних тормозных колодок", 145.00, {420000, 310000});
+    LocalMediaStorage mediaStorage;
+    ExtraWorkService extraWorkService(mediaStorage, pushGateway, &auditLogger);
+    auto extraReq = extraWorkService.createExtraWork(
+        master, order, "Замена передних тормозных колодок", 145.00, {420000, 310000}, client.id());
     extraWorkService.resolveDecision(client, order, extraReq, true);
 
-    OrderStateMachine::transition(order, OrderStatus::Ready);
-    OrderStateMachine::transition(order, OrderStatus::Completed);
-    std::cout << "[OrderStateMachine] Final status=" << toString(order.status)
-              << ", final total=" << order.totalByn << " BYN\n";
+    staffVm.advanceOrder(order, OrderStatus::Ready);
+    staffVm.advanceOrder(order, OrderStatus::Completed);
+    std::cout << "[F07/F08/F15 Workflow] Order id=" << order.id()
+              << " activeServices=" << order.activeServicesCount()
+              << " status=" << toString(order.status)
+              << " finalTotal=" << order.totalByn << " BYN"
+              << " storedPhotos=" << mediaStorage.count() << "\n";
+
+    // F16: Maintenance Reminder (+12 months / +10 000 km)
+    ReminderScheduler reminderScheduler;
+    const auto reminder = reminderScheduler.scheduleOnCompletion(order, "2026-12-10");
+    const int sentReminders = reminderScheduler.triggerDueReminders("2027-12-01", 69000, pushGateway, client.id());
+    std::cout << "[F16 ReminderScheduler] NextDueDate=" << reminder.nextDueDateIso
+              << ", NextDueKm=" << reminder.nextDueKm
+              << ", DuePushSent=" << sentReminders << "\n";
+
+    // F10 / F11: Offline SQLite Read-Only Cache + JSON Service Book Export
+    SqliteCacheRepository offlineCache;
+    offlineCache.syncVehicles(garageVm.vehicles());
+    offlineCache.syncServiceCatalog(services);
+    offlineCache.syncCompletedOrders({order});
+
+    JsonServiceBookExporter exporter;
+    const std::string jsonBook = exporter.exportToJson(car, offlineCache.ordersForVehicle(car.id()));
+    std::cout << "[F10/F11 Cache+Export] CachedRecords=" << offlineCache.totalCachedRecords()
+              << " (readOnly=" << (offlineCache.isReadOnly() ? "true" : "false") << ")"
+              << ", ExportedJsonBytes=" << jsonBook.size() << "\n";
+
+    // Sign out & wipe offline cache
+    authVm.signOut(&authService, &offlineCache);
+    std::cout << "[F02/F10 Logout] Authenticated=" << (authVm.isAuthenticated() ? "true" : "false")
+              << ", CacheEmpty=" << (offlineCache.isEmpty() ? "true" : "false")
+              << ", AuditEntries=" << auditLogger.entries().size() << "\n";
 
     return 0;
 }

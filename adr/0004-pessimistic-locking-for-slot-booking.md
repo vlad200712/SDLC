@@ -75,7 +75,8 @@ informed: Команда разработки AutoService
 ## Дополнительная информация
 
 * **Связанные требования SRS:** `REQ-FUNC-013`, `REQ-FUNC-014`, `REQ-FUNC-015`, `REQ-PERF-001`, `REQ-PERF-005`, `REQ-REL-002`.
-* **Связанные элементы SDD:** `DV-003` (таблица `orders`), `DV-005` (диаграмма последовательности `uml-seq-booking.png`), `DV-006` (`Scheduled`/`Cancelled`), `DV-008` (представление параллелизма), `DV-010` (`UC-05`, `UC-06`), `DV-011` (`uml-activity-booking.png`).
+* **Связанные элементы SDD:** `DV-003` (таблица `orders`), `DV-005` (диаграмма последовательности `uml-seq-booking.png`), `DV-006` (`Scheduled`/`Cancelled`), `DV-008` (представление параллелизма), `DV-010` (`UC-05`, `UC-06`), `DV-011` (`uml-activity-booking.png`), `DV-012` (`BookingService`, `BookingTx`, `IOrderRepository`, `InMemoryOrderRepository`).
+* **Связанные ADR:** [`ADR-0008`](0008-uml-static-structure-modeling.md) (статическая модель бронирования).
 * **История согласования:** Заказчик уточнял причину оценки `F06` (38 ч) в Раунде 1 переговоров и согласился сохранить полный объём транзакционной защиты без упрощений (`sdd/negotiations.md`).
 
 ### Механизмы построения и связи в динамической модели UML (ЛР5)

@@ -74,7 +74,8 @@ Cloud API вызывает FCM/APNs или NHTSA прямо в теле тран
 ## Дополнительная информация
 
 * **Связанные требования SRS:** `REQ-INT-004`, `REQ-INT-007`, `REQ-FUNC-005`, `REQ-FUNC-006`, `REQ-FUNC-019`, `REQ-PERF-002`, `REQ-REL-003`, `REQ-OBS-001`, `REQ-OBS-002`. (Требование `REQ-INT-006` переведено в статус `Dropped` по решению Заказчика в Раунде 2.)
-* **Связанные элементы SDD:** `DV-002` (слой `ExternalAdapters`), `DV-004` (контракт `/api/v1/vehicles/decode-vin`), `DV-005` (`:PushGateway`), `DV-009` (развёртывание и ресурсы), `DV-010` (`UC-03`, `UC-07`, `UC-08`, `UC-10`), `DV-011` (`uml-activity-booking.png`).
+* **Связанные элементы SDD:** `DV-002` (слой `ExternalAdapters`, порты `IVinDecoder` / `IPushGateway`), `DV-004` (контракт `/api/v1/vehicles/decode-vin`), `DV-005` (`:PushGateway`), `DV-009` (развёртывание и ресурсы), `DV-010` (`UC-03`, `UC-07`, `UC-08`, `UC-10`), `DV-011` (`uml-activity-booking.png`), `DV-012` (`IVinDecoderAdapter`, `NhtsaVinAdapter`, `IPushGateway`, `FcmPushGateway`).
+* **Связанные ADR:** [`ADR-0008`](0008-uml-static-structure-modeling.md) (реализация интерфейсов адаптеров в C++17).
 * **Условие пересмотра:** рост потока Push-уведомлений свыше 100 сообщений/с (переход с внутренней таблицы очереди на RabbitMQ/Kafka).
 
 ### Механизмы построения и связи в динамической модели UML (ЛР5)

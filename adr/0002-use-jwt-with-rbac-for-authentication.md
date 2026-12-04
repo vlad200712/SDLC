@@ -74,7 +74,8 @@ informed: Команда разработки AutoService
 ## Дополнительная информация
 
 * **Связанные требования SRS:** `REQ-INT-005`, `REQ-FUNC-001`–`REQ-FUNC-004`, `REQ-FUNC-029`, `REQ-SEC-001`–`REQ-SEC-005`, `REQ-SEC-007`, `REQ-SEC-009`, `REQ-SEC-010`, `REQ-COMP-003`.
-* **Связанные элементы SDD:** `DV-002` (AuthModule), `DV-003` (таблицы `users`, `refresh_tokens`), `DV-004` (контракты `/api/v1/auth/*`), `DV-010` (`UC-01`, `UC-11`).
+* **Связанные элементы SDD:** `DV-002` (`AuthService`, порт `IAuthApi`), `DV-003` (таблицы `users`, `refresh_tokens`), `DV-004` (контракты `/api/v1/auth/*`), `DV-010` (`UC-01`, `UC-11`), `DV-012` (`User`, `TokenPair`, `AuthService`, `AuthRbacGuard`).
+* **Связанные ADR:** [`ADR-0008`](0008-uml-static-structure-modeling.md) (статическая модель и реализация C++17).
 * **Условие пересмотра:** переход к сети из нескольких СТО с единым корпоративным SSO (Active Directory / OIDC).
 
 ### Механизмы построения и связи в динамической модели UML (ЛР5)

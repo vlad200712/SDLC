@@ -1,8 +1,8 @@
 #pragma once
 
+#include "JsonServiceBookExporter.h"
+#include "SqliteCacheRepository.h"
 #include "../core/DomainTypes.h"
-#include "../core/PriceCalculator.h"
-#include "../core/VinValidator.h"
 #include "../server/ApplicationServices.h"
 
 #include <string>
@@ -12,29 +12,31 @@ namespace autoservice::client {
 
 class AuthViewModel {
 public:
-    bool signIn(const core::User& user) {
-        currentUser_ = user;
-        authenticated_ = user.isActive;
-        return authenticated_;
-    }
-    bool isAuthenticated() const noexcept { return authenticated_; }
-    const core::User& currentUser() const noexcept { return currentUser_; }
+    bool signIn(const core::User& user);
+    bool signInWithService(
+        server::AuthService& authService,
+        const std::string& email,
+        const std::string& password,
+        std::int64_t nowEpochSec = 0);
+    void signOut(server::AuthService* authService = nullptr, SqliteCacheRepository* cache = nullptr);
+
+    bool isAuthenticated() const noexcept;
+    const core::User& currentUser() const noexcept;
+    const core::TokenPair& tokens() const noexcept;
+    int lastHttpCode() const noexcept;
 
 private:
     core::User currentUser_{};
+    core::TokenPair tokens_{};
     bool authenticated_{false};
+    int lastHttpCode_{0};
 };
 
 class GarageViewModel {
 public:
-    bool addVehicle(const core::Vehicle& vehicle) {
-        if (!core::VinValidator::isValid(vehicle.vin)) {
-            return false;
-        }
-        vehicles_.push_back(vehicle);
-        return true;
-    }
-    const std::vector<core::Vehicle>& vehicles() const noexcept { return vehicles_; }
+    bool addVehicle(const core::Vehicle& vehicle);
+    core::VinDecodeResult decodeVin(server::IVinDecoderAdapter& adapter, const std::string& rawVin);
+    const std::vector<core::Vehicle>& vehicles() const noexcept;
 
 private:
     std::vector<core::Vehicle> vehicles_{};
@@ -44,9 +46,7 @@ class BookingViewModel {
 public:
     core::PriceQuote previewQuote(
         const std::vector<core::ServiceItem>& services,
-        core::BodyType bodyType) const {
-        return core::PriceCalculator::calculate(services, bodyType);
-    }
+        core::BodyType bodyType) const;
 
     server::BookingTx::TxResult submitBooking(
         server::BookingService& service,
@@ -55,14 +55,9 @@ public:
         int boxId,
         const std::vector<core::ServiceItem>& services,
         const std::string& slotStartIso,
-        const std::string& slotEndIso,
-        bool simulateConflict = false) {
-        lastResult_ = service.createBooking(
-            actor, vehicle, boxId, services, slotStartIso, slotEndIso, simulateConflict);
-        return lastResult_;
-    }
+        const std::string& slotEndIso);
 
-    const server::BookingTx::TxResult& lastResult() const noexcept { return lastResult_; }
+    const server::BookingTx::TxResult& lastResult() const noexcept;
 
 private:
     server::BookingTx::TxResult lastResult_{};
@@ -70,9 +65,7 @@ private:
 
 class StaffViewModel {
 public:
-    bool advanceOrder(core::Order& order, core::OrderStatus nextStatus) const noexcept {
-        return core::OrderStateMachine::transition(order, nextStatus);
-    }
+    bool advanceOrder(core::Order& order, core::OrderStatus nextStatus) const noexcept;
 };
 
 } // namespace autoservice::client

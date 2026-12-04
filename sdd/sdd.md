@@ -2,13 +2,13 @@
 
 Для AutoService
 
-Версия 1.1
+Версия 1.2
 
 Подготовил Кожемякин В. О., гр. 434701
 
 БГУИР, ФКСиС, кафедра ЭВМ
 
-2026-11-27
+2026-12-04
 
 ## Оглавление
 
@@ -50,6 +50,7 @@
 | Кожемякин В. О. | 2026-11-19 | Корректировка после Раунда 1 переговоров: read-only SQLite кэш (`F10`), перенос PDF (`F12`) в v1.1, упрощение счётчика загрузки (`F14`) | 0.2 |
 | Кожемякин В. О. | 2026-11-20 | Согласованная версия после Раунда 2: отмена валют USD (`F13`), добавление фотоотчёта (`F15`) и напоминаний о ТО (`F16`), `ADR-0006`, План v3 (Senior + Junior) | 1.0 |
 | Кожемякин В. О. | 2026-11-27 | ЛР5: добавлены глоссарий (`sdd/glossary.md`), доп. спецификации (`sdd/supplementary-spec.md`), модель вариантов использования (`DV-010`, `sdd/use-cases.md`), диаграмма активности (`DV-011`), обновлённая диаграмма состояний (`DV-006`), две полные диаграммы последовательности (`DV-005`) и `ADR-0007` | 1.1 |
+| Кожемякин В. О. | 2026-12-04 | ЛР6: добавлена диаграмма классов (`DV-012`, `uml/class.drawio`), обновлены структурированная диаграмма компонентов (`DV-002`, `uml/component.drawio`) и диаграмма развёртывания с манифестацией (`DV-009`, `uml/deployment.drawio`), добавлен `ADR-0008`, выполнена полная реализация C++17 (`AutoServiceCore`, `AutoServiceServer`, `AutoServiceClient`) и набор тестов CTest | 1.2 |
 
 ---
 
@@ -59,7 +60,7 @@
 
 ### 1.1 Назначение документа {#11-document-purpose}
 
-Документ служит практическим руководством для команды разработки (Архитектора / Senior-разработчика и подключаемого Junior-разработчика C++/QML), специалистов по тестированию и преподавателя при реализации, интеграции и сопровождении системы **AutoService**. Он обеспечивает сквозную трассируемость от согласованных требований в [srs/srs.md](../srs/srs.md) к проектным представлениям (`DV-001`–`DV-009`), протоколам архитектурных решений в [adr/](../adr/) и календарному плану итераций в [sdd/planning.md](planning.md).
+Документ служит практическим руководством для команды разработки (Архитектора / Senior-разработчика и подключаемого Junior-разработчика C++/QML), специалистов по тестированию и преподавателя при реализации, интеграции и сопровождении системы **AutoService**. Он обеспечивает сквозную трассируемость от согласованных требований в [srs/srs.md](../srs/srs.md) к проектным представлениям (`DV-001`–`DV-012`), протоколам архитектурных решений в [adr/](../adr/) и календарному плану итераций в [sdd/planning.md](planning.md).
 
 ### 1.2 Область применения {#12-subject-scope}
 
@@ -105,14 +106,15 @@
 2. **ISO/IEC/IEEE 42010:2011** – *Systems and software engineering – Architecture description* (нормативный стандарт точек зрения и представлений).
 3. **ISO/IEC/IEEE 29148:2018** – *Systems and software engineering – Life cycle processes – Requirements engineering* (нормативный стандарт SRS).
 4. **Спецификация требований к ПО AutoService (версия 0.2)** – [`srs/srs.md`](../srs/srs.md), 2026-11-20 (нормативный источник требований `REQ-*`).
-5. **Протоколы архитектурных решений (ADR-0001..0007)** – каталог [`adr/`](../adr/), 2026-11-27 (нормативные проектные решения).
+5. **Протоколы архитектурных решений (ADR-0001..0008)** – каталог [`adr/`](../adr/), 2026-12-04 (нормативные проектные решения).
 6. **Переписка с Заказчиком и планы итераций** – [`sdd/negotiations.md`](negotiations.md) и [`sdd/planning.md`](planning.md), 2026-11-20 (справочные артефакты планирования).
 7. **Глоссарий, дополнительные спецификации и модель прецедентов (ЛР5)** – [`sdd/glossary.md`](glossary.md), [`sdd/supplementary-spec.md`](supplementary-spec.md), [`sdd/use-cases.md`](use-cases.md), 2026-11-27.
-8. **Шаблон SDD учебного репозитория** – `sdd/sdd-template.md`, кафедра ЭВМ, БГУИР, 2026 (нормативный шаблон документа).
+8. **UML 2.5 диаграммы draw.io XML (ЛР5–ЛР6)** – каталог [`uml/`](../uml/), 2026-12-04.
+9. **Шаблон SDD учебного репозитория** – `sdd/sdd-template.md`, кафедра ЭВМ, БГУИР, 2026 (нормативный шаблон документа).
 
 ### 1.5 Обзор документа {#15-document-overview}
 
-Раздел 1 определяет границы, терминологию и нормативные ссылки дизайна. Раздел 2 раскрывает задачи заинтересованных сторон и выбор точек зрения (Viewpoints) стандарта ISO 42010. Раздел 3 содержит девять детализированных проектных представлений (`DV-001`–`DV-009`) с UML-диаграммами, контрактами API, моделью данных, конечным автоматом и ссылками на требования SRS. Раздел 4 обобщает шесть принятых архитектурных решений (`ADR-0001`–`ADR-0006`). Раздел 5 включает таблицу приоритетов функционала (10–50) и матрицу сквозной трассируемости `SRS ↔ SDD ↔ ADR ↔ Итерация`.
+Раздел 1 определяет границы, терминологию и нормативные ссылки дизайна. Раздел 2 раскрывает задачи заинтересованных сторон и выбор точек зрения (Viewpoints) стандарта ISO 42010. Раздел 3 содержит двенадцать детализированных проектных представлений (`DV-001`–`DV-012`) с UML-диаграммами, контрактами API, моделью данных, конечным автоматом, статической иерархией классов C++17 и ссылками на требования SRS. Раздел 4 обобщает восемь принятых архитектурных решений (`ADR-0001`–`ADR-0008`). Раздел 5 включает таблицу приоритетов функционала (10–50) и матрицу сквозной трассируемости `SRS ↔ Use Case ↔ SDD ↔ ADR ↔ План v3`.
 
 ---
 
@@ -129,7 +131,7 @@
 | **Мастер и Администратор СТО** | Удобное управление заказами своего бокса, загрузка фото в 2 касания, оперативное обновление тарифов и индикатор загрузки СТО | Interface (`DV-004`), State Dynamics (`DV-006`), Interaction (`DV-005`) |
 | **Архитектор / Senior-разработчик** | Чёткие границы слоёв, воспроизводимая сборка CMake, переиспользуемость доменной логики, безопасность делегирования задач Junior | Composition (`DV-002`), Structure & Dependency (`DV-002`), Patterns (`ADR-0003`), Deployment (`DV-009`) |
 | **Junior-разработчик (C++/QML)** | Однозначные контракты REST API и ViewModel, изолированные экраны без риска затронуть ACID-логику и безопасность | Composition (`DV-002`), Interface (`DV-004`), Algorithm (`DV-007`) |
-| **Преподаватель / QA** | Сквозная трассируемость `REQ-* ↔ DV-* ↔ ADR-*`, проверяемость нефункциональных ограничений, соответствие стандартам IEEE 1016 / ISO 42010 | Все представления (`DV-001`–`DV-009`), Раздел 4, Матрица трассируемости (Раздел 5.2) |
+| **Преподаватель / QA** | Сквозная трассируемость `REQ-* ↔ DV-* ↔ ADR-*`, проверяемость нефункциональных ограничений, соответствие стандартам IEEE 1016 / ISO 42010 | Все представления (`DV-001`–`DV-012`), Раздел 4, Матрица трассируемости (Раздел 5.2) |
 
 ### 2.2 Выбранные точки зрения {#22-selected-viewpoints}
 
@@ -142,18 +144,18 @@
 
 #### 2.2.2 Композиция {#222-composition}
 **Статус:** выбрана (представление `DV-002`).  
-**Адресует:** декомпозицию на подсистемы (`AutoServiceCore`, `Qt Quick Client`, `Cloud API`, `PostgreSQL`, `SQLite`, `IMediaStorage`) и распределение зон ответственности между Senior и Junior.  
-**Язык:** диаграмма компонентов UML 2.5 (`sdd/images/arch-components.png`).
+**Адресует:** декомпозицию на структурированные подсистемы (`AutoServiceCore`, `AutoServiceClient`, `AutoServiceServer`) с граничными портами, делегирующими соединителями и сборками интерфейсов «шар-гнездо», а также распределение зон ответственности между Senior и Junior.  
+**Язык:** структурированная диаграмма компонентов UML 2.5 (`../uml/images/component.png`, [`uml/component.drawio`](../uml/component.drawio), копия: [`sdd/images/arch-components.png`](images/arch-components.png)).
 
 #### 2.2.3 Логическое представление {#223-logical}
-**Статус:** выбрана (объединено с `DV-002` и `DV-003`).  
-**Адресует:** ключевые доменные типы (`User`, `Vehicle`, `ServiceItem`, `ServiceBox`, `Order`, `AdditionalWorkRequest`, `OrderPhoto`, `MaintenanceReminder`) и контракты сервисов.  
-**Язык:** описание доменных структур C++17 и диаграмма классов UML 2.5.
+**Статус:** выбрана (представление `DV-012`, связано с `DV-002` и `DV-003`).  
+**Адресует:** объектно-ориентированную иерархию классов C++17 (`Entity` → `User`, `Vehicle`, `Order`), value/part-типы, 5 интерфейсов сервисного/инфраструктурного слоя, композицию и агрегацию, статические финальные утилиты (`{final}`) и контракты сервисов/ViewModel.  
+**Язык:** диаграмма классов UML 2.5 (`../uml/images/class.png`, [`uml/class.drawio`](../uml/class.drawio), копия: [`sdd/images/uml-class-structure.png`](images/uml-class-structure.png)).
 
 #### 2.2.4 Физическое представление {#224-physical}
 **Статус:** частично выбрана (объединена с точкой зрения Развёртывания в `DV-009`).  
-**Адресует:** физическое размещение клиентских смартфонов/ПК и серверного хоста СТО с контейнерами и дисковым томом медиафайлов.  
-**Язык:** диаграмма развёртывания UML 2.5 (`sdd/images/deployment.png`).
+**Адресует:** физическое размещение клиентских устройств (`Qt 6 Runtime`) и серверного хоста СТО (`Docker Engine`) с контейнерами, артефактами сборки (`.exe`, `.a`, `.db`, `.yml`, `.sql`) и отношениями манифестации `«manifest»`.  
+**Язык:** диаграмма развёртывания UML 2.5 (`../uml/images/deployment.png`, [`uml/deployment.drawio`](../uml/deployment.drawio), копия: [`sdd/images/deployment.png`](images/deployment.png)).
 
 #### 2.2.5 Структура {#225-structure}
 **Статус:** выбрана (отражена в `DV-002`).  
@@ -196,14 +198,14 @@
 **Язык:** описание транзакционного протокола и SQL-ограничений.
 
 #### 2.2.13 Паттерны {#2213-patterns}
-**Статус:** выбрана (интегрирована в `DV-002` и `ADR-0001`–`ADR-0006`).  
-**Адресует:** повторно используемые архитектурные паттерны: `MVVM` (клиент), `Layered Architecture + Repository` (сервер), `Adapter + Retry + Fallback` (внешние API), `Outbox / Async Worker` (Push).  
-**Язык:** архитектурные записи MADR и диаграмма компонентов UML 2.5.
+**Статус:** выбрана (интегрирована в `DV-002`, `DV-012` и `ADR-0001`–`ADR-0008`).  
+**Адресует:** повторно используемые архитектурные паттерны: `MVVM` (клиент), `Layered Architecture + Repository + Dependency Inversion` (сервер), `Adapter + Retry + Fallback` (внешние API), `Outbox / Async Worker` (Push).  
+**Язык:** архитектурные записи MADR и диаграммы классов/компонентов UML 2.5.
 
 #### 2.2.14 Развёртывание {#2214-deployment}
 **Статус:** выбрана (представление `DV-009`).  
-**Адресует:** контейнеризацию через Docker Compose (Nginx TLS 1.3, Cloud API, PostgreSQL, том медиа, cron бэкапов) и поставку клиента Qt Quick.  
-**Язык:** диаграмма развёртывания UML 2.5 (`sdd/images/deployment.png`).
+**Адресует:** контейнеризацию через Docker Compose (Nginx TLS 1.3, `autoservice-api`, PostgreSQL 16, том медиа, `backup-cron`), поставку клиента `Qt 6 Runtime` и манифестацию `«manifest»` артефактов к компонентам.  
+**Язык:** диаграмма развёртывания UML 2.5 (`../uml/images/deployment.png`).
 
 #### 2.2.15 Ресурсы {#2215-resources}
 **Статус:** выбрана (интегрирована в `DV-009`).  
@@ -233,19 +235,19 @@
 - **Title:** Компонентная архитектура и модульные зависимости AutoService
 - **Viewpoint:** Композиция (2.2.2), Структура (2.2.5), Зависимости (2.2.6), Паттерны (2.2.13)
 - **Representation:**
-  ![Компонентная архитектура AutoService](images/arch-components.png)
+  ![Компонентная архитектура AutoService](../uml/images/component.png)
 
-  Система разделена на три CMake-цели с однонаправленными зависимостями:
-  1. **`AutoServiceCore` (статическая библиотека C++17):** общие DTO, `VinValidator` (ISO 3779), `PriceCalculator` (коэффициенты кузова и скидка 10%), `OrderStateMachine`. Не зависит от Qt GUI и СУБД.
-  2. **`AutoServiceClient` (Qt Quick / QML + C++17, паттерн MVVM):**
-     - *Presentation (QML Views):* экраны `AuthView`, `RegisterView`, `GarageView`, `AddCarView`, `BookingHistoryView`, `StaffPanelView`, `ExtraWorkPhotoDialog`, `MaintenanceReminderCard` (основная зона задач Junior-разработчика);
-     - *ViewModels (C++):* `AuthViewModel`, `GarageViewModel`, `BookingViewModel`, `StaffViewModel`, `HistoryViewModel`;
-     - *Data Layer:* `CloudApiClient` (`QNetworkAccessManager`, TLS 1.3 + Bearer JWT), `SqliteCacheRepository` (read-only кэш), `SecureTokenStore`, `JsonExporter`.
-  3. **`AutoServiceServer` (Cloud API, C++17, слоистая архитектура):**
-     - *Transport & Security Layer:* HTTP/REST маршрутизатор `/api/v1/*`, `JwtAuthMiddleware`, `RbacGuard`, `RateLimitGuard` (блокировка после 5 неверных попыток), `RequestIdLogger`;
-     - *Domain Services:* `AuthService`, `VehicleService`, `CatalogPricingService`, `BookingService`, `OrderWorkflowService`, `ExtraWorkService`, `ReminderScheduler`;
-     - *Infrastructure & Adapters:* `PgRepository` (параметризованные запросы PostgreSQL), `LocalMediaStorage` (`IMediaStorage` с JPEG-сжатием ≤ 500 КБ), `NhtsaVinAdapter` (timeout 3 с + 2 retry), `PushQueueWorker` (FCM/APNs).
-- **More Information:** Реализует `REQ-BUILD-001`, `REQ-MAINT-001`, `REQ-REUSE-001`, `REQ-PORT-001`, `REQ-DIST-001`, `REQ-INT-005`, `REQ-INT-008..009`. Связанные решения: `ADR-0001`, `ADR-0002`, `ADR-0003`, `ADR-0005`, `ADR-0006`.
+  Диаграмма выполнена в формате **draw.io XML** ([`uml/component.drawio`](../uml/component.drawio), копия PNG: [`sdd/images/arch-components.png`](images/arch-components.png)) в нотации структурированных подсистем UML 2.5 (`«subsystem»`) со шрифтом `GOSTRUS type B`, граничными портами, делегирующими соединителями и сборками интерфейсов «шар-гнездо» (`IRestApi`, `IAuthApi`, `IBookingApi`, `IExtraWorkApi`, `IDomainCore`, `IOrderRepository`, `IMediaStorage`, `IVinDecoderAdapter` / `IVinDecoder`, `IPushGateway`, `IAuditLogger`). Система разделена на три CMake-цели с однонаправленными зависимостями:
+  1. **`AutoServiceCore` (статическая библиотека C++17, `libAutoServiceCore.a`):** общие сущности `Entity` (`User`, `Vehicle`, `Order`), value/part-типы (`ServiceItem`, `PriceQuote`, `AdditionalWorkRequest`, `OrderPhoto`, `MaintenanceReminder`, `AuditEntry`, `HealthStatus`, `TokenPair`, `VinDecodeResult`), а также финальные утилиты `VinValidator` (ISO 3779), `PriceCalculator` (коэффициенты кузова и скидка 10%), `OrderStateMachine`. Не зависит от Qt GUI и СУБД.
+  2. **`AutoServiceClient` (статическая библиотека C++17 / Qt Quick, `libAutoServiceClient.a`, паттерн MVVM):**
+     - *Presentation (`:QML Views`):* экраны `AuthView`, `RegisterView`, `GarageView`, `AddCarView`, `BookingHistoryView`, `StaffPanelView`, `ExtraWorkPhotoDialog`, `MaintenanceReminderCard`;
+     - *ViewModels (`:ViewModels`):* `AuthViewModel`, `GarageViewModel`, `BookingViewModel`, `StaffViewModel`;
+     - *Data Layer:* `:CloudApiClient` (`QNetworkAccessManager`, TLS 1.3 + Bearer JWT), `:SqliteCacheRepository` (read-only кэш `F10` с `clearOnLogout`), `:JsonExporter` (`JsonServiceBookExporter`, `F11`).
+  3. **`AutoServiceServer` (статическая библиотека C++17, `libAutoServiceServer.a`, слоистая архитектура):**
+     - *Transport & Security Layer (`:RestGateway`):* HTTP/REST маршрутизатор `/api/v1/*`, `AuthRbacGuard`, `HealthService`;
+     - *Domain Services:* `:AuthService` (`F02`), `VehicleService` (`F03`), `:BookingService` (`F06`, создающий транзакцию `BookingTx`), `:ExtraWorkService` (`F08`/`F15`, `PhotoUploadTask`), `:ReminderScheduler` (`F16`);
+     - *Infrastructure & Adapters (`:PgRepository`, `:ExternalAdapters`):* `InMemoryOrderRepository` (`IOrderRepository`) / адаптер `PostgreSQL 16` (`«database»`), `LocalMediaStorage` (`IMediaStorage`, `«storage»`), `NhtsaVinAdapter` (`IVinDecoderAdapter`, timeout 3 с + 2 retry + manual fallback), `FcmPushGateway` (`IPushGateway`), `AuditLogger` (`IAuditLogger`).
+- **More Information:** Реализует `REQ-BUILD-001`, `REQ-MAINT-001`, `REQ-REUSE-001`, `REQ-PORT-001`, `REQ-DIST-001`, `REQ-INT-005`, `REQ-INT-008..009`. Связанные решения: `ADR-0001`, `ADR-0002`, `ADR-0003`, `ADR-0005`, `ADR-0006`, `ADR-0008`.
 
 ---
 
@@ -386,16 +388,20 @@
 ### DV-009: Представление развёртывания и управления ресурсами
 
 - **ID:** `DV-009`
-- **Title:** Топология развёртывания Docker Compose и бюджет ресурсов
+- **Title:** Топология развёртывания Docker Compose, артефакты и бюджет ресурсов
 - **Viewpoint:** Развёртывание (2.2.14), Физическое представление (2.2.4), Ресурсы (2.2.15)
 - **Representation:**
-  ![Диаграмма развёртывания AutoService](images/deployment.png)
+  ![Диаграмма развёртывания AutoService](../uml/images/deployment.png)
 
-  Серверный контур разворачивается одной командой `docker compose up -d` (`REQ-INST-001`) на хосте СТО (или VPS) и включает:
-  1. `nginx` – терминация `HTTPS (TLS 1.2/1.3)`, ограничение размера тела запроса (2 МБ для фото), проксирование на `Cloud API`;
-  2. `autoservice-api` – контейнер C++17 `Cloud API` с автоперезапуском `restart: unless-stopped` (`REQ-AVAIL-001`) и примонтированным томом `/var/lib/autoservice/media`;
-  3. `postgres` (PostgreSQL 16) – контейнер БД с постоянным томом данных и автоматическим прогоном SQL-миграций при старте;
-  4. `backup-cron` – ежедневный `pg_dump` + инкрементальная синхронизация медиа-тома (целевой `RTO <= 30 мин`, `REQ-AVAIL-002`).
+  Диаграмма выполнена в формате **draw.io XML** ([`uml/deployment.drawio`](../uml/deployment.drawio), копия PNG: [`sdd/images/deployment.png`](images/deployment.png)) с трёхмерными узлами устройств (`«device»`) и сред выполнения (`«executionEnvironment»`), вложенными артефактами сборки и отношениями `«manifest»` к логическим компонентам (`AutoServiceClient`, `AutoServiceServer`, `AutoServiceCore`):
+  - **Узел `«device» Клиентское устройство` (`«executionEnvironment» Qt 6 Runtime`):** содержит артефакты `«artifact» AutoServiceClient.exe`, `«library» libAutoServiceClient.a` и локальный кэш `«file» sqlite_cache.db` (манифестация компонента `AutoServiceClient`).
+  - **Узел `«device» Сервер СТО` (`«executionEnvironment» Docker Engine`):** разворачивается командой `docker compose up -d` (`REQ-INST-001`) и объединяет 5 контейнеров/томов:
+    1. `nginx` – терминация `HTTPS (TLS 1.3)`, ограничение размера тела запроса, проксирование на `autoservice-api`;
+    2. `autoservice-api` – контейнер C++17 с исполняемым артефактом `«artifact» AutoService.exe` (манифестирует `AutoServiceServer`), каталогом библиотек `«folder» lib` (`«library» libAutoServiceCore.a`, `«library» libAutoServiceServer.a`) и конфигурацией `«file» application.yml`, автоперезапуск `restart: unless-stopped` (`REQ-AVAIL-001`);
+    3. `PostgreSQL 16` – контейнер СУБД со схемой `«file» migrations_v1.sql` и постоянным томом данных (`TCP:5432`);
+    4. `media_volume` – примонтированный том файловой системы (`/var/lib/autoservice/media`, протокол `FS`) для фотоотчётов мастера;
+    5. `backup-cron` – ежедневный `pg_dump` + инкрементальная синхронизация медиа-тома (целевой `RTO <= 30 мин`, `REQ-AVAIL-002`).
+  - **Внешние узлы (`«external»`):** `NHTSA VIN API` (`HTTPS / TLS 1.3`) и `FCM / APNs` (`HTTPS / TLS 1.3`).
 
   **Таблица бюджетов и квот ресурсов:**
 
@@ -407,7 +413,7 @@
   | Локальный кэш SQLite | До 10 МБ на устройстве, read-only | Чтение 100 записей ≤ 200 мс (`REQ-PERF-004`, `REQ-REL-001`) |
   | Доступность сервера | ≥ 99.5% в рабочие часы (08:00–22:00) | Бесперебойная работа боксов СТО (`REQ-AVAIL-001`) |
 
-- **More Information:** Реализует `REQ-INST-001`, `REQ-AVAIL-001..002`, `REQ-OBS-001..002`, `REQ-SEC-002`, `REQ-COST-001`, `REQ-PORT-001`. Связанные решения: `ADR-0001`, `ADR-0005`, `ADR-0006`.
+- **More Information:** Реализует `REQ-INST-001`, `REQ-AVAIL-001..002`, `REQ-OBS-001..002`, `REQ-SEC-002`, `REQ-COST-001`, `REQ-PORT-001`. Связанные решения: `ADR-0001`, `ADR-0005`, `ADR-0006`, `ADR-0008`.
 
 ---
 
@@ -437,6 +443,28 @@
 
 ---
 
+### DV-012: Логическое представление классов AutoService
+
+- **ID:** `DV-012`
+- **Title:** Диаграмма классов доменного ядра, сервисов и клиентских ViewModel AutoService
+- **Viewpoint:** Логическое представление (2.2.3), Структура (2.2.5), Паттерны (2.2.13)
+- **Representation:**
+  ![Диаграмма классов AutoService](../uml/images/class.png)
+
+  Диаграмма выполнена в формате **draw.io XML** ([`uml/class.drawio`](../uml/class.drawio), копия PNG: [`sdd/images/uml-class-structure.png`](images/uml-class-structure.png)) со шрифтом `GOSTRUS type B` в монохромной нотации UML 2.5 и задаёт однозначное отображение 1-к-1 в кодовую базу C++17 (`src/core/`, `src/server/`, `src/client/`, проверено 14 группами тестов `AutoServiceUnitTests` в `tests/test_autoservice.cpp`):
+  1. **Иерархия сущностей (`Entity`, `src/core/Entity.h`, `DomainTypes.h/.cpp`):** абстрактный базовый класс `Entity` (`# id_ : std::string`, `+ id() const`, чисто виртуальный `+ entityType() const = 0`) обобщает доменные классы `User`, `Vehicle` и `Order` (с производными запросами `/activeServicesCount()` и `/isCancellable(hoursBeforeSlot)`).
+  2. **Отношения композиции и агрегации:**
+     - композиция `Order "1" ◆— "1..*" ServiceItem` (позиции услуг не существуют вне заказа);
+     - композиция `AdditionalWorkRequest "1" ◆— "1..3" OrderPhoto` (фотоотчёт мастера жёстко связан с запросом доп. работ `F15`);
+     - агрегация `User "1" ◇— "0..*" Vehicle` (личный гараж клиента);
+     - агрегация `Order "1" ◇— "0..*" AdditionalWorkRequest`.
+  3. **Финальные утилиты (`{final}`, статические операции):** `VinValidator` (`isValid`, `normalize`), `PriceCalculator` (`calculate`), `OrderStateMachine` (`canTransition`, `transition`) в библиотеке `AutoServiceCore`.
+  4. **Интерфейсы (`«interface»`, `src/server/Interfaces.h`) и реализации (`AutoServiceServer`):** `IOrderRepository` ← `InMemoryOrderRepository`, `IMediaStorage` ← `LocalMediaStorage`, `IPushGateway` ← `FcmPushGateway`, `IVinDecoderAdapter` ← `NhtsaVinAdapter`, `IAuditLogger` ← `AuditLogger`; прикладные сервисы `AuthService`, `AuthRbacGuard`, `HealthService`, `VehicleService`, `BookingService` (`«create»` `BookingTx`), `ExtraWorkService` (`«create»` `PhotoUploadTask`), `ReminderScheduler` (`src/server/RepositoriesAndAdapters.*`, `AuthAndOpsServices.*`, `ApplicationServices.*`).
+  5. **Клиентский слой (`AutoServiceClient`, `src/client/`):** `AuthViewModel`, `GarageViewModel` (`«use»` `VinValidator`), `BookingViewModel` (`«use»` `PriceCalculator`), `StaffViewModel` (`ViewModels.*`), `SqliteCacheRepository`, `JsonServiceBookExporter`.
+- **More Information:** Реализует `REQ-BUILD-001`, `REQ-MAINT-001`, `REQ-REUSE-001`, `REQ-FUNC-001`–`REQ-FUNC-032`. Связанные решения: `ADR-0003`, `ADR-0006`, `ADR-0007`, `ADR-0008`.
+
+---
+
 ## 4. Решения {#4-decisions}
 
 Все значимые архитектурные решения задокументированы в формате **MADR** в каталоге [`adr/`](../adr/). Ниже приведён сводный реестр.
@@ -450,6 +478,7 @@
 | **ADR-0005** | Отказоустойчивые адаптеры внешних API | Accepted | Паттерн Adapter + timeout 3 с + 2 retry + кэш VIN + асинхронный Push | `REQ-INT-004`, `REQ-INT-007`, `REQ-PERF-002`, `REQ-REL-003` / `DV-002`, `DV-005` | [`adr/0005-...md`](../adr/0005-resilient-external-api-adapters.md) |
 | **ADR-0006** | Хранение фотоотчётов и подключение Junior | Accepted | Docker volume (`IMediaStorage`, JPEG ≤ 500 КБ) + Junior с Итер. 2 (24 ч ревью Sr) | `REQ-FUNC-031..032`, `REQ-DEAD-001`, `REQ-COST-001` / `DV-003`, `DV-005`, `DV-009` | [`adr/0006-...md`](../adr/0006-photo-evidence-storage-and-team-scaling.md) |
 | **ADR-0007** | Сквозное динамическое моделирование UML | Accepted | Формат draw.io XML (`GOSTRUS type B`), единый сценарий `UC-05`, завершение линий `✕` | `REQ-FUNC-001..032`, `REQ-MAINT-001` / `DV-005`, `DV-006`, `DV-010`, `DV-011` | [`adr/0007-...md`](../adr/0007-uml-behavioral-modeling-and-traceability.md) |
+| **ADR-0008** | Статическое структурное моделирование UML 2.5 и трассируемость в C++17 | Accepted | Диаграммы классов/компонентов/развёртывания `draw.io XML`, прямое и обратное отображение в `AutoServiceCore/Server/Client` + `CTest` | `REQ-BUILD-001`, `REQ-MAINT-001`, `REQ-REUSE-001`, `REQ-INST-001` / `DV-002`, `DV-009`, `DV-012` | [`adr/0008-...md`](../adr/0008-uml-static-structure-modeling.md) |
 
 ---
 
@@ -463,19 +492,19 @@
 
 | Группа требований SRS | Модуль (EN) | Приоритет | Прецеденты UML | Представления SDD | Решения ADR | Итерация (План v3) | Исполнитель |
 |---|---|---:|---|---|---|---|---|
-| `REQ-BUILD-001`, `REQ-INST-001`, `REQ-INT-009`, `REQ-OBS-001..002`, `REQ-AVAIL-001..002` | `F01` Core Infrastructure & CI/CD | 10 | `UC-01`–`UC-11` | `DV-002`, `DV-003`, `DV-009` | `ADR-0001`, `ADR-0003`, `ADR-0007` | Итерация 1 | Senior |
-| `REQ-FUNC-001..004`, `REQ-INT-005`, `REQ-SEC-001..010`, `REQ-COMP-003` | `F02` Auth, JWT & RBAC Security | 10 | `UC-01` | `DV-002`, `DV-003`, `DV-004`, `DV-010` | `ADR-0002`, `ADR-0007` | Итерация 1 | Senior |
-| `REQ-FUNC-006..007`, `REQ-COMP-002`, `REQ-INT-001..003` | `F03` Garage & Manual Vehicle CRUD | 15 | `UC-02` | `DV-002`, `DV-003`, `DV-007`, `DV-010`, `DV-011` | `ADR-0003`, `ADR-0007` | Итерация 2 | Junior (ревью Sr) |
-| `REQ-FUNC-005`, `REQ-INT-004`, `REQ-PERF-002`, `REQ-REL-003` | `F04` NHTSA VIN Auto-Decode Adapter | 20 | `UC-03` (`«extend»` `UC-02`) | `DV-001`, `DV-002`, `DV-004`, `DV-010`, `DV-011` | `ADR-0005`, `ADR-0007` | Итерация 2 | Senior |
-| `REQ-FUNC-008..011`, `REQ-REUSE-001`, `REQ-PERF-001` | `F05` Service Catalog & Cost Calculator | 15 | `UC-04` | `DV-002`, `DV-004`, `DV-007`, `DV-010`, `DV-011` | `ADR-0003`, `ADR-0007` | Итерация 2 | Senior |
-| `REQ-FUNC-013..015`, `REQ-REL-002`, `REQ-PERF-005` | `F06` Box Schedule & Transactional Booking | 10 | `UC-05` (`«include»` `UC-04`), `UC-06` | `DV-003`, `DV-005`, `DV-006`, `DV-008`, `DV-010`, `DV-011` | `ADR-0004`, `ADR-0007` | Итерация 3 | Senior |
-| `REQ-FUNC-025..026`, `REQ-FUNC-028..029` | `F09` Master & Admin Staff Panel | 15 | `UC-07`, `UC-11` | `DV-002`, `DV-004`, `DV-006`, `DV-010` | `ADR-0002`, `ADR-0003`, `ADR-0007` | Итерация 3 | Senior + Junior |
-| `REQ-FUNC-030` *(упрощён в R1)* | `F14` Admin Daily Load Indicator | 35 | `UC-11` | `DV-004`, `DV-010` | `ADR-0003` | Итерация 3 | Junior (ревью Sr) |
-| `REQ-FUNC-016`, `REQ-FUNC-019`, `REQ-INT-007` | `F07` Order Status Tracker & Push Gateway | 20 | `UC-07` | `DV-001`, `DV-005`, `DV-006`, `DV-010`, `DV-011` | `ADR-0005`, `ADR-0007` | Итерация 4 | Senior |
-| `REQ-FUNC-017..018`, `REQ-FUNC-027`, `REQ-SEC-008` | `F08` Additional Work Approval Workflow | 15 | `UC-08` (`«extend»` `UC-07`) | `DV-003`, `DV-005`, `DV-006`, `DV-010`, `DV-011` | `ADR-0004`, `ADR-0006`, `ADR-0007` | Итерация 4 | Senior + Junior |
-| `REQ-FUNC-031` *(новое в R2)* | `F15` Photo Evidence for Additional Works | 15 | `UC-08` | `DV-002`, `DV-003`, `DV-004`, `DV-005`, `DV-009`, `DV-010`, `DV-011` | `ADR-0006`, `ADR-0007` | Итерация 4 | Senior + Junior |
-| `REQ-FUNC-020..022`, `REQ-INT-008`, `REQ-REL-001`, `REQ-DIST-001`, `REQ-PERF-004` | `F10` Repair History & SQLite Offline Cache | 25 | `UC-09` | `DV-002`, `DV-003`, `DV-004`, `DV-009`, `DV-010`, `DV-011` | `ADR-0001`, `ADR-0007` | Итерация 5 | Senior + Junior |
-| `REQ-FUNC-023` | `F11` Service Book Export (JSON) | 30 | `UC-09` | `DV-002`, `DV-003`, `DV-010` | `ADR-0001`, `ADR-0003` | Итерация 5 | Junior (ревью Sr) |
-| `REQ-FUNC-032` *(новое в R2)* | `F16` Scheduled Maintenance Reminders | 25 | `UC-10` | `DV-003`, `DV-004`, `DV-006`, `DV-007`, `DV-010`, `DV-011` | `ADR-0005`, `ADR-0006`, `ADR-0007` | Итерация 5 | Senior + Junior |
+| `REQ-BUILD-001`, `REQ-INST-001`, `REQ-INT-009`, `REQ-OBS-001..002`, `REQ-AVAIL-001..002` | `F01` Core Infrastructure & CI/CD | 10 | `UC-01`–`UC-11` | `DV-002`, `DV-003`, `DV-009`, `DV-012` | `ADR-0001`, `ADR-0003`, `ADR-0007`, `ADR-0008` | Итерация 1 | Senior |
+| `REQ-FUNC-001..004`, `REQ-INT-005`, `REQ-SEC-001..010`, `REQ-COMP-003` | `F02` Auth, JWT & RBAC Security | 10 | `UC-01` | `DV-002`, `DV-003`, `DV-004`, `DV-010`, `DV-012` | `ADR-0002`, `ADR-0007`, `ADR-0008` | Итерация 1 | Senior |
+| `REQ-FUNC-006..007`, `REQ-COMP-002`, `REQ-INT-001..003` | `F03` Garage & Manual Vehicle CRUD | 15 | `UC-02` | `DV-002`, `DV-003`, `DV-007`, `DV-010`, `DV-011`, `DV-012` | `ADR-0003`, `ADR-0007`, `ADR-0008` | Итерация 2 | Junior (ревью Sr) |
+| `REQ-FUNC-005`, `REQ-INT-004`, `REQ-PERF-002`, `REQ-REL-003` | `F04` NHTSA VIN Auto-Decode Adapter | 20 | `UC-03` (`«extend»` `UC-02`) | `DV-001`, `DV-002`, `DV-004`, `DV-010`, `DV-011`, `DV-012` | `ADR-0005`, `ADR-0007`, `ADR-0008` | Итерация 2 | Senior |
+| `REQ-FUNC-008..011`, `REQ-REUSE-001`, `REQ-PERF-001` | `F05` Service Catalog & Cost Calculator | 15 | `UC-04` | `DV-002`, `DV-004`, `DV-007`, `DV-010`, `DV-011`, `DV-012` | `ADR-0003`, `ADR-0007`, `ADR-0008` | Итерация 2 | Senior |
+| `REQ-FUNC-013..015`, `REQ-REL-002`, `REQ-PERF-005` | `F06` Box Schedule & Transactional Booking | 10 | `UC-05` (`«include»` `UC-04`), `UC-06` | `DV-002`, `DV-003`, `DV-005`, `DV-006`, `DV-008`, `DV-010`, `DV-011`, `DV-012` | `ADR-0004`, `ADR-0007`, `ADR-0008` | Итерация 3 | Senior |
+| `REQ-FUNC-025..026`, `REQ-FUNC-028..029` | `F09` Master & Admin Staff Panel | 15 | `UC-07`, `UC-11` | `DV-002`, `DV-004`, `DV-006`, `DV-010`, `DV-012` | `ADR-0002`, `ADR-0003`, `ADR-0007`, `ADR-0008` | Итерация 3 | Senior + Junior |
+| `REQ-FUNC-030` *(упрощён в R1)* | `F14` Admin Daily Load Indicator | 35 | `UC-11` | `DV-004`, `DV-010`, `DV-012` | `ADR-0003`, `ADR-0008` | Итерация 3 | Junior (ревью Sr) |
+| `REQ-FUNC-016`, `REQ-FUNC-019`, `REQ-INT-007` | `F07` Order Status Tracker & Push Gateway | 20 | `UC-07` | `DV-001`, `DV-002`, `DV-005`, `DV-006`, `DV-010`, `DV-011`, `DV-012` | `ADR-0005`, `ADR-0007`, `ADR-0008` | Итерация 4 | Senior |
+| `REQ-FUNC-017..018`, `REQ-FUNC-027`, `REQ-SEC-008` | `F08` Additional Work Approval Workflow | 15 | `UC-08` (`«extend»` `UC-07`) | `DV-002`, `DV-003`, `DV-005`, `DV-006`, `DV-010`, `DV-011`, `DV-012` | `ADR-0004`, `ADR-0006`, `ADR-0007`, `ADR-0008` | Итерация 4 | Senior + Junior |
+| `REQ-FUNC-031` *(новое в R2)* | `F15` Photo Evidence for Additional Works | 15 | `UC-08` | `DV-002`, `DV-003`, `DV-004`, `DV-005`, `DV-009`, `DV-010`, `DV-011`, `DV-012` | `ADR-0006`, `ADR-0007`, `ADR-0008` | Итерация 4 | Senior + Junior |
+| `REQ-FUNC-020..022`, `REQ-INT-008`, `REQ-REL-001`, `REQ-DIST-001`, `REQ-PERF-004` | `F10` Repair History & SQLite Offline Cache | 25 | `UC-09` | `DV-002`, `DV-003`, `DV-004`, `DV-009`, `DV-010`, `DV-011`, `DV-012` | `ADR-0001`, `ADR-0007`, `ADR-0008` | Итерация 5 | Senior + Junior |
+| `REQ-FUNC-023` | `F11` Service Book Export (JSON) | 30 | `UC-09` | `DV-002`, `DV-003`, `DV-010`, `DV-012` | `ADR-0001`, `ADR-0003`, `ADR-0008` | Итерация 5 | Junior (ревью Sr) |
+| `REQ-FUNC-032` *(новое в R2)* | `F16` Scheduled Maintenance Reminders | 25 | `UC-10` | `DV-002`, `DV-003`, `DV-004`, `DV-006`, `DV-007`, `DV-010`, `DV-011`, `DV-012` | `ADR-0005`, `ADR-0006`, `ADR-0007`, `ADR-0008` | Итерация 5 | Senior + Junior |
 | `REQ-FUNC-024` | `F12` Service Book Export (PDF) | 45 | – | – | – | Отложено (v1.1) | – |
 | `REQ-INT-006`, `REQ-FUNC-012` | `F13` Multi-Currency Display (BYN/USD) | 50 | – | – | `ADR-0005` | Отменено (R2) | – |

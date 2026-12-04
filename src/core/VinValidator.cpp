@@ -1,14 +1,13 @@
 #include "VinValidator.h"
 
-#include <algorithm>
 #include <cctype>
 
 namespace autoservice::core {
 
-std::string VinValidator::normalize(const std::string& rawVin) {
+std::string VinValidator::normalize(std::string vin) {
     std::string result;
-    result.reserve(rawVin.size());
-    for (unsigned char ch : rawVin) {
+    result.reserve(vin.size());
+    for (unsigned char ch : vin) {
         if (!std::isspace(ch)) {
             result.push_back(static_cast<char>(std::toupper(ch)));
         }
@@ -16,12 +15,12 @@ std::string VinValidator::normalize(const std::string& rawVin) {
     return result;
 }
 
-bool VinValidator::isValid(const std::string& rawVin) {
-    const std::string vin = normalize(rawVin);
-    if (vin.size() != 17) {
+bool VinValidator::isValid(const std::string& vin) {
+    const std::string normalized = normalize(vin);
+    if (normalized.size() != 17) {
         return false;
     }
-    for (unsigned char ch : vin) {
+    for (unsigned char ch : normalized) {
         const bool isDigit = (ch >= '0' && ch <= '9');
         const bool isAllowedAlpha = (ch >= 'A' && ch <= 'Z') && ch != 'I' && ch != 'O' && ch != 'Q';
         if (!isDigit && !isAllowedAlpha) {
